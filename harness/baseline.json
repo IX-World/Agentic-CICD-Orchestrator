@@ -1,0 +1,97 @@
+{
+  "run_id": 49277188674,
+  "records": [
+    {
+      "domain": "health",
+      "recorded_at": "2026-12-14",
+      "model": "qwen3-1.7b-q8",
+      "document_sha256": "a786ffe3fb1af207b1a3f750d512c4e8cfbd2e953885691d3198e6a8fa2a5cd1",
+      "calls": [
+        {
+          "agent": "reader",
+          "error": null,
+          "answer": {
+            "kind": "discharge_letter",
+            "MED-01": "L02",
+            "MED-02": "L03",
+            "MED-03": "L04",
+            "MED-04": "L05",
+            "MED-05": "L06",
+            "MED-06": "L07",
+            "MED-07": "L08"
+          },
+          "cost_usd": 0,
+          "input_tokens": 504,
+          "output_tokens": 96,
+          "latency_ms": 17667
+        },
+        {
+          "agent": "critic",
+          "error": null,
+          "answer": {
+            "kind": "discharge_letter",
+            "MED-01": "L02",
+            "MED-02": "L03",
+            "MED-03": "L04",
+            "MED-04": "L05",
+            "MED-05": "L06",
+            "MED-06": "L07",
+            "MED-07": "L08"
+          },
+          "cost_usd": 0,
+          "input_tokens": 621,
+          "output_tokens": 96,
+          "latency_ms": 19662
+        }
+      ]
+    },
+    {
+      "domain": "law",
+      "recorded_at": "2026-12-14",
+      "model": "qwen3-1.7b-q8",
+      "document_sha256": "4f6419e718ce1cb08c851e5c11a9d39f56f97543ef109034c342b3c90133e3d0",
+      "calls": [
+        {
+          "agent": "reader",
+          "error": null,
+          "answer": {
+            "kind": "discharge_letter",
+            "DPA-00": "L02",
+            "DPA-A": "L03",
+            "DPA-B": "L04",
+            "DPA-C": "L05",
+            "DPA-D": "L06",
+            "DPA-E": "L07",
+            "DPA-F": "L08",
+            "DPA-G": "L09",
+            "DPA-H": "L10"
+          },
+          "cost_usd": 0,
+          "input_tokens": 637,
+          "output_tokens": 113,
+          "latency_ms": 21322
+        },
+        {
+          "agent": "critic",
+          "error": null,
+          "answer": {
+            "kind": "discharge_letter",
+            "DPA-00": "L02",
+            "DPA-A": "L03",
+            "DPA-B": "L04",
+            "DPA-C": "L05",
+            "DPA-D": "L06",
+            "DPA-E": "L07",
+            "DPA-F": "L08",
+            "DPA-G": "L09",
+            "DPA-H": "L10"
+          },
+          "cost_usd": 0,
+          "input_tokens": 769,
+          "output_tokens": 113,
+          "latency_ms": 24228
+        }
+      ]
+    }
+  ]
+}

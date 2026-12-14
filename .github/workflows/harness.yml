@@ -39,15 +39,15 @@ jobs:
           tar -xzf runtime.tgz -C engine --strip-components=1
           test -x engine/llama-server
           curl --proto '=https' --proto-redir '=https' -fLsS --retry 2 -o model.gguf \
-            'https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/90862c4b9d2787eaed51d12237eafdfe7c5f6077/Qwen3-1.7B-Q8_0.gguf?download=true'
-          echo '061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a  model.gguf' | sha256sum -c
+            'https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf?download=true'
+          echo '7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5  model.gguf' | sha256sum -c
       - name: Run two agents per fixture on loopback
         shell: bash
         run: |
           set -euo pipefail
           export LD_LIBRARY_PATH="$RUNNER_TEMP/engine"
           "$RUNNER_TEMP/engine/llama-server" -m "$RUNNER_TEMP/model.gguf" \
-            --alias qwen3-1.7b-q8 --host 127.0.0.1 --port 18089 --parallel 1 -c 4096 \
+            --alias qwen3-4b-q4-k-m --host 127.0.0.1 --port 18089 --parallel 1 -c 4096 \
             -t 4 --reasoning off --no-webui >"$RUNNER_TEMP/engine.log" 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT

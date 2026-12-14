@@ -8,12 +8,12 @@ Pour chaque point, relever le passage exact et sa page, la règle applicable, le
 
 ## Médecin · Lettre de liaison à la sortie
 
-Une lettre fictive indique une sortie le 12 décembre et mentionne un examen en attente. L’annexe de suivi manque. Le médecin vérifie les éléments de l’[article R. 1112-1-2 du Code de la santé publique](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000055230260), dans sa version en vigueur depuis le 11 décembre 2026.
+Une lettre fictive indique une sortie le 12 décembre et mentionne un examen en attente. L’extrait ne précise pas qui assurera le suivi. Le médecin vérifie les éléments de l’[article R. 1112-1-2 du Code de la santé publique](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000055230260), dans sa version en vigueur depuis le 11 décembre 2026.
 
 - [ ] Rapprocher les identifiants fictifs du patient, du médecin traitant, du médecin hospitalier et, le cas échéant, du praticien adresseur. Comparer les dates et modalités d’entrée et de sortie avec la fiche de séjour.
 - [ ] Repérer le motif d’hospitalisation et la synthèse du séjour. Faire vérifier par le médecin les événements ou interventions particuliers à mentionner selon la situation.
 - [ ] Retrouver les prescriptions ou ordonnances de sortie, les traitements interrompus et les motifs des arrêts ou remplacements. Vérifier la présence des posologies et durées pertinentes. Ne jamais compléter une prescription par inférence.
-- [ ] Repérer les résultats attendus et les suites prévues lorsqu’ils s’appliquent. Ici, demander l’annexe et faire préciser qui assurera le suivi. L’absence de pièce laisse la question ouverte.
+- [ ] Repérer les résultats attendus et les suites prévues lorsqu’ils s’appliquent. Ici, rechercher les précisions dans les autres pièces et faire confirmer qui assurera le suivi.
 - [ ] Examiner séparément les traces fictives de remise au patient, de vérification de sa compréhension et de transmission confidentielle le jour même aux praticiens concernés. Vérifier selon le cas les modalités numériques, le dépôt dans le dossier médical partagé ou la remise papier prévues au I.
 
 ## Avocat · Accord de sous-traitance de données de santé
