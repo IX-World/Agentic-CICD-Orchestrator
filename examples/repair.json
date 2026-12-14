@@ -1,0 +1,13 @@
+{
+  "scenario": "repair",
+  "goal": "Standardize spacing without losing accents or changing letter case.",
+  "policy": ["nfc", "collapse_spaces", "strip_accents"],
+  "documented": ["nfc", "collapse_spaces", "strip_accents"],
+  "preserve": ["case", "accents"],
+  "examples": [
+    ["  Cafe\u0301    noir ", "Café noir"],
+    ["  A\tB  ", "A B"],
+    ["  MĀLĀM   Ɓ  ", "MĀLĀM Ɓ"],
+    ["", ""]
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "scenario": "clean",
+  "goal": "Normalize search keys while keeping their accents.",
+  "policy": ["nfc", "casefold", "collapse_spaces"],
+  "documented": ["nfc", "casefold", "collapse_spaces"],
+  "preserve": ["accents"],
+  "examples": [
+    [" KANO  ", "kano"],
+    ["  Cafe\u0301    NOIR ", "café noir"],
+    ["ƘOFA", "ƙofa"],
+    ["\n\t ", ""]
+  ]
+}

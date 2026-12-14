@@ -1,0 +1,12 @@
+{
+  "scenario": "blocked",
+  "goal": "Keep the original case even though one example asks for lowercase.",
+  "policy": ["nfc", "collapse_spaces", "casefold"],
+  "documented": ["nfc", "collapse_spaces"],
+  "preserve": ["case", "accents"],
+  "examples": [
+    ["  KANO ", "kano"],
+    ["  Ɓ  ", "Ɓ"],
+    ["  cafe\u0301 ", "café"]
+  ]
+}
