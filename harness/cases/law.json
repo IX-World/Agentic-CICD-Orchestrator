@@ -1,0 +1,142 @@
+{
+  "domain": "law",
+  "title": "Accord de sous-traitance de données de santé",
+  "reviewer": "Avocat et délégué à la protection des données",
+  "kind": "processing_agreement",
+  "lines": [
+    {
+      "id": "L01",
+      "text": "ACCORD DE SOUS-TRAITANCE · Annexe de démonstration"
+    },
+    {
+      "id": "L02",
+      "text": "Objet et durée — archivage technique des comptes rendus de patients fictifs pendant douze mois. Le responsable définit la finalité et contrôle le service."
+    },
+    {
+      "id": "L03",
+      "text": "Instructions — le prestataire agit sur instructions documentées du responsable, y compris pour tout transfert international."
+    },
+    {
+      "id": "L04",
+      "text": "Confidentialité — les personnes habilitées sont tenues au secret contractuel."
+    },
+    {
+      "id": "L05",
+      "text": "Sécurité — le prestataire prend les mesures prévues à l’article 32. L’annexe technique reste à obtenir."
+    },
+    {
+      "id": "L06",
+      "text": "Sous-traitance ultérieure — autorisation écrite préalable du responsable et reprise des obligations par le prestataire suivant."
+    },
+    {
+      "id": "L07",
+      "text": "Droits des personnes — assistance au responsable pour répondre aux demandes d’accès et de rectification."
+    },
+    {
+      "id": "L08",
+      "text": "Fin de prestation — le prestataire garde systématiquement toutes les copies pendant dix ans, sans choix du responsable."
+    },
+    {
+      "id": "L09",
+      "text": "Contrôle — preuves accessibles au responsable, audits et inspections autorisés. Alerte immédiate en cas d’instruction présumée illicite."
+    },
+    {
+      "id": "L10",
+      "text": "Exemple fictif, aucune donnée de patient ni signature."
+    }
+  ],
+  "rules": [
+    {
+      "id": "DPA-00",
+      "label": "Objet, durée, finalité et périmètre",
+      "markers": [
+        "objet",
+        "durée",
+        "patients"
+      ],
+      "reason": "Revoir nature, finalité, types de données, personnes, obligations et droits du responsable."
+    },
+    {
+      "id": "DPA-A",
+      "label": "Instructions documentées et transferts",
+      "markers": [
+        "instructions documentées",
+        "transfert"
+      ],
+      "reason": "Examiner les exceptions légales, les instructions et les garanties de transfert."
+    },
+    {
+      "id": "DPA-B",
+      "label": "Confidentialité des personnes habilitées",
+      "markers": [
+        "confidentialité",
+        "habilitées"
+      ],
+      "reason": "Vérifier les engagements individuels ou les obligations légales."
+    },
+    {
+      "id": "DPA-C",
+      "label": "Mesures de sécurité de l’article 32",
+      "markers": [
+        "sécurité",
+        "article 32"
+      ],
+      "reason": "Demander l’annexe technique, évaluer son contenu et vérifier les mesures réelles."
+    },
+    {
+      "id": "DPA-D",
+      "label": "Sous-traitance ultérieure",
+      "markers": [
+        "sous-traitance ultérieure",
+        "autorisation"
+      ],
+      "reason": "Contrôler la chaîne de prestataires, les modalités d’autorisation et les obligations répercutées."
+    },
+    {
+      "id": "DPA-E",
+      "label": "Assistance aux droits des personnes",
+      "markers": [
+        "droits des personnes",
+        "assistance"
+      ],
+      "reason": "Examiner l’ensemble des droits applicables et le processus de réponse."
+    },
+    {
+      "id": "DPA-F",
+      "label": "Assistance aux obligations des articles 32 à 36",
+      "markers": [
+        "articles 32 à 36"
+      ],
+      "reason": "Rechercher les dispositions sur incidents, analyses d’impact et consultations."
+    },
+    {
+      "id": "DPA-G",
+      "label": "Sort des données et des copies en fin de service",
+      "markers": [
+        "fin de prestation",
+        "copies"
+      ],
+      "reason": "Faire examiner la conservation imposée, le choix du responsable, le sort des copies et les exceptions légales."
+    },
+    {
+      "id": "DPA-H",
+      "label": "Preuves, audits et alerte sur les instructions",
+      "markers": [
+        "audits",
+        "inspections",
+        "alerte"
+      ],
+      "reason": "Vérifier la contribution aux audits, l’accès aux éléments de preuve et la procédure d’alerte."
+    },
+    {
+      "id": "HDS",
+      "label": "Périmètre d’hébergement de données de santé",
+      "markers": [],
+      "reason": "Qualifier l’activité, les acteurs et les exceptions. Si le régime s’applique, vérifier le contrat, le certificat, les activités, la validité et les sauvegardes."
+    }
+  ],
+  "notes": [
+    "L’archivage décrit impose de qualifier le service réel. Une région déclarée ne démontre aucune certification.",
+    "Le contrôle de cohérence signale une conservation systématique à examiner avec l’avocat. Il ne tranche pas sa licéité."
+  ]
+}

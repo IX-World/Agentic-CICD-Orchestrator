@@ -1,0 +1,27 @@
+{
+  "boundary": {
+    "classification": "synthetic-public",
+    "inference": "loopback-only",
+    "connectors": [],
+    "write_back": false,
+    "review_required": true,
+    "max_calls_per_case": 2,
+    "logging": "structured-only"
+  },
+  "scenarios": {
+    "health": {
+      "origin": "Export texte après OCR simulé, issu d’un dossier patient fictif.",
+      "destination": "Bureau du médecin hospitalier simulé. Aucune écriture au dossier.",
+      "residency": "Établissement fictif en France. Localisation des traitements réels à documenter.",
+      "backups": "Conservation et habilitations à demander au responsable du système documentaire.",
+      "assurance": "Traces de remise, de transmission confidentielle et de prise en charge du résultat en attente."
+    },
+    "law": {
+      "origin": "Annexe textuelle fictive d’un contrat d’archivage en santé.",
+      "destination": "Revue conjointe avocat et délégué à la protection des données. Aucune signature.",
+      "residency": "Région UE déclarée dans le scénario. Lieux des accès et transferts à vérifier.",
+      "backups": "Opérateur et durée des sauvegardes inconnus. Rapprocher de la liste des sous-traitants.",
+      "assurance": "Annexe de sécurité, politique de restitution, preuves d’audits et périmètre HDS à vérifier si applicable."
+    }
+  }
+}

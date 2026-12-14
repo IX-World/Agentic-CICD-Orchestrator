@@ -1,0 +1,113 @@
+{
+  "domain": "health",
+  "title": "Lettre de liaison à la sortie",
+  "reviewer": "Médecin hospitalier",
+  "kind": "discharge_letter",
+  "lines": [
+    {
+      "id": "L01",
+      "text": "LETTRE DE LIAISON À LA SORTIE · Simulation pédagogique"
+    },
+    {
+      "id": "L02",
+      "text": "Patient fictif P-04. Médecin traitant MT-12. Médecin hospitalier MH-07. Admission directe."
+    },
+    {
+      "id": "L03",
+      "text": "Entrée le 11/12/2026 par admission programmée. Sortie le 12/12/2026 avec retour à domicile."
+    },
+    {
+      "id": "L04",
+      "text": "Motif du séjour — observation programmée dans le scénario de formation."
+    },
+    {
+      "id": "L05",
+      "text": "Synthèse du séjour — observation terminée. Aucun événement particulier dans cet exercice."
+    },
+    {
+      "id": "L06",
+      "text": "Traitements de sortie — aucun dans cette simulation. Aucun traitement antérieur arrêté ou remplacé."
+    },
+    {
+      "id": "L07",
+      "text": "Résultats en attente — compte rendu fictif LAB-08. La date de disponibilité reste à confirmer."
+    },
+    {
+      "id": "L08",
+      "text": "Document pédagogique sans valeur médicale."
+    }
+  ],
+  "rules": [
+    {
+      "id": "MED-01",
+      "label": "Patient et médecins identifiés",
+      "markers": [
+        "patient",
+        "médecin traitant",
+        "médecin hospitalier"
+      ],
+      "reason": "Vérifier les identités et, si nécessaire, celle du praticien adresseur."
+    },
+    {
+      "id": "MED-02",
+      "label": "Dates et modalités d’entrée et de sortie",
+      "markers": [
+        "entrée",
+        "sortie",
+        "domicile"
+      ],
+      "reason": "Comparer dates et modalités au dossier de séjour."
+    },
+    {
+      "id": "MED-03",
+      "label": "Motif d’hospitalisation",
+      "markers": [
+        "motif"
+      ],
+      "reason": "Confirmer le motif du séjour avec le médecin rédacteur."
+    },
+    {
+      "id": "MED-04",
+      "label": "Synthèse du séjour",
+      "markers": [
+        "synthèse"
+      ],
+      "reason": "Revoir les événements et éléments particuliers applicables avec l’équipe."
+    },
+    {
+      "id": "MED-05",
+      "label": "Traitements de sortie et modifications",
+      "markers": [
+        "traitements de sortie",
+        "arrêté"
+      ],
+      "reason": "Revoir prescriptions, arrêts, remplacements, motifs, posologie et durée selon le cas."
+    },
+    {
+      "id": "MED-06",
+      "label": "Résultats en attente",
+      "markers": [
+        "résultats en attente"
+      ],
+      "reason": "Identifier qui recevra le résultat, quand et comment il sera communiqué."
+    },
+    {
+      "id": "MED-07",
+      "label": "Suites à donner et suivi",
+      "markers": [
+        "suivi"
+      ],
+      "reason": "Le résultat annoncé appelle une vérification du suivi et du responsable à contacter."
+    },
+    {
+      "id": "MED-08",
+      "label": "Remise, compréhension et transmission",
+      "markers": [],
+      "reason": "Vérifier les preuves de remise et de compréhension, les destinataires, le jour et le canal de transmission selon la situation."
+    }
+  ],
+  "notes": [
+    "Un résultat est annoncé. Le médecin doit préciser qui en assurera le suivi.",
+    "Aucune interprétation de résultat ni recommandation de traitement. Les identifiants sont inventés."
+  ]
+}
