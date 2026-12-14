@@ -10,7 +10,7 @@ from .contract import Task
 from .engine import run
 
 ROOT = Path(__file__).resolve().parents[1]
-VIEWER = ROOT / "docs" / "index.html"
+VIEWER = ROOT / "docs" / "v1.html"
 START = '<script type="application/json" id="runs">'
 SCENARIOS = {"repair": "review_required", "clean": "review_required", "blocked": "blocked"}
 

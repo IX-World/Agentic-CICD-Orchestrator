@@ -1,47 +1,45 @@
-# Agentic CI/CD Orchestrator
+# Agentic CI/CD Orchestrator · V2
 
-**[Explorer les trois scénarios](https://ix-world.github.io/Agentic-CICD-Orchestrator/)** · [English](README.md) · [Exécutions GitHub Actions](https://github.com/IX-World/Agentic-CICD-Orchestrator/actions/workflows/ci.yml)
+**[Ouvrir la démonstration](https://ix-world.github.io/Agentic-CICD-Orchestrator/)** · [English](README.md) · [Guide du HARNESS](HARNESS.md) · [Grille de revue France / UE](docs-cadre-fr.md)
 
-Une modification censée nettoyer les espaces transforme **Café noir** en **Cafe noir**. Comment repérer la règle qui a supprimé l’accent et proposer une correction vérifiable ?
+**Deux agents peuvent citer la même ligne et se tromper ensemble.** Dans l’onglet Droit, ouvrez le point **DPA-F**. Les deux agents proposent la ligne L08 pour justifier l’assistance aux obligations des articles 32 à 36. La ligne traite de la conservation des copies. Le programme demande une vérification. Le point **DPA-G** montre pourquoi ce passage pose une autre question à l’avocat.
 
-Ce démonstrateur Python coordonne trois agents locaux déterministes. Il utilise des exemples synthétiques et la bibliothèque standard, sans appel à un modèle, clé d’API ou dépendance à installer.
+La V2 travaille sur deux extraits fictifs déjà transcrits. L’écran rejoue de véritables appels LLM sur processeur. Il ne reçoit aucun fichier. Les dossiers médicaux, pièces de clients et informations internes sont exclus.
 
-| Cas | Premier essai | Dernier essai | Décision |
-| --- | ---: | ---: | --- |
-| [Correction](examples/repair.json) | 2/4 | 4/4 | Retirer `strip_accents` et soumettre la proposition à une personne |
-| [Réussite immédiate](examples/clean.json) | 4/4 | 4/4 | Demander une revue dès le premier essai |
-| [Blocage](examples/blocked.json) | 2/3 | 2/3 | Préserver la casse contredit un exemple qui impose des minuscules |
+## Deux parcours professionnels
 
-## Essai local
+| Destinataire | Pièce | Point à vérifier |
+| --- | --- | --- |
+| Médecin hospitalier | [Lettre de liaison](harness/cases/health.json) | Un résultat est annoncé. Le suivi et son responsable restent à confirmer. |
+| Avocat et délégué à la protection des données | [Accord de sous-traitance](harness/cases/law.json) | Une clause impose la conservation de toutes les copies pendant dix ans. Examiner les autres pièces et les obligations applicables. |
 
-Avec Python 3.11 à 3.14, exécutez les commandes suivantes.
+L’[inventaire fictif](harness/environment.json) présente les flux, accès et questions d’hébergement à documenter. Le HARNESS vérifie le périmètre et l’empreinte des pièces avant l’inférence. Un agent lecteur propose un classement et des citations. Un agent critique relit le document en connaissant ces propositions. Les deux utilisent le même modèle.
+
+Le moteur de règles confronte ensuite les citations à des marqueurs du texte. Il bloque la lecture assistée en cas d’erreur technique ou de mauvais classement. Un passage repéré reste à examiner. Aucune prescription, décision de soins, signature ou attestation de conformité n’est produite.
+
+## Comparer les essais
+
+| Essai | Pièce | Classement | Citations correctes / proposées | Retrouvées / attendues | Latence cumulée |
+| --- | --- | --- | ---: | ---: | ---: |
+| [01 · Qwen3 1,7B](https://github.com/IX-World/Agentic-CICD-Orchestrator/actions/runs/49277188674) | Lettre | Reconnu | 6/7 | 6/6 | 37,33 s |
+| 01 | Contrat | Bloqué | 6/9 | 6/8 | 45,55 s |
+| [02 · Qwen3 4B](https://github.com/IX-World/Agentic-CICD-Orchestrator/actions/runs/49319091303) | Lettre | Reconnu | 6/6 | 6/6 | 61,15 s |
+| 02 | Contrat | Reconnu | 8/9 | 8/8 | 64,38 s |
+
+Les deux agents ont confondu le contrat avec une lettre de sortie au premier essai. Le programme a bloqué le dossier. Au second essai, le modèle et les consignes ont tous deux changé. Les résultats décrivent seulement ces deux exemples de développement. Les mesures de citation comptent les propositions communes des deux agents avant application des règles, y compris si le classement est rejeté.
+
+Les huit appels ont généré **0 USD de frais d’API**. Les durées excluent le chargement du modèle. Chaque journal contient la consommation en jetons, les temps de réponse et les erreurs. Le [guide technique](HARNESS.md) détaille les limites et l’estimation facultative du coût de calcul.
+
+## Vérifier la démo hors ligne
+
+Avec Python 3.11 à 3.14 depuis la racine du dépôt.
 
 ```sh
-git clone https://github.com/IX-World/Agentic-CICD-Orchestrator.git
-cd Agentic-CICD-Orchestrator
-python -m orchestrator examples/repair.json
-python -m orchestrator examples/clean.json --json
+python -m harness
 python -m unittest discover -s tests -v
+python -m harness.replay
 ```
 
-Pour observer l’effet du nombre d’essais, lancez `python -m orchestrator examples/repair.json --budget 1`. Le programme s’arrête avant la correction. Par défaut, il réalise au plus deux essais. Le code de sortie vaut 0 si le résultat peut être relu, 1 si la proposition reste bloquée et 2 si l’entrée est invalide.
+Ces commandes ne lancent aucun modèle. Les [tests automatisés](.github/workflows/ci.yml) contrôlent également la V1. Pour une nouvelle inférence, le [workflow manuel](.github/workflows/harness.yml) vérifie les empreintes des fichiers puis exécute Qwen sur la machine de calcul sans clé d’API.
 
-## Fonctionnement
-
-L’[orchestrateur](orchestrator/engine.py) soumet la même proposition aux trois [agents](orchestrator/agents.py) en parallèle.
-
-- **Tests** compare les résultats aux sorties attendues.
-- **Qualité** vérifie la préservation des accents et de la casse selon les consignes, puis contrôle qu’un second passage laisse les exemples inchangés.
-- **Documentation** vérifie que chaque opération figure dans la liste documentée.
-
-Le planificateur évalue une modification à la fois. Il peut retirer une opération, en insérer une documentée ou permuter deux étapes voisines. Il réduit en priorité les problèmes de qualité et de documentation, puis les erreurs sur les exemples. Il conserve les consignes et les résultats attendus. La recherche peut manquer une solution qui demande plusieurs modifications simultanées.
-
-Les résultats portent uniquement sur les exemples fournis. Le programme transmet sa proposition à la personne chargée de la revue. Il ne dispose d’aucune fonction de fusion ou de déploiement.
-
-## Reproduire les résultats
-
-Le [format JSON](README.md#try-a-different-contract) décrit les règles que les agents peuvent évaluer. Les traces contiennent des extraits de texte. Utilisez des données synthétiques.
-
-La commande `python -m orchestrator.demo` compare le rapport interactif aux trois exécutions. Après une modification volontaire des exemples, utilisez `python -m orchestrator.demo --write` et vérifiez les différences. Le fichier [docs/index.html](docs/index.html) fonctionne aussi hors ligne. La CI mesure la durée de chaque scénario et vérifie que le cas contradictoire reste bloqué.
-
-[Licence MIT](LICENSE) · Idriss Saadallah
+[Revoir la V1](https://ix-world.github.io/Agentic-CICD-Orchestrator/v1.html) · [Documentation V1](V1.fr.md) · [Licence MIT du code](LICENSE) · Idriss Saadallah

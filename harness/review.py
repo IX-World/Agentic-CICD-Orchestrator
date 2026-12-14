@@ -27,6 +27,7 @@ def measure(domain, calls, hourly_usd=None):
         "compute_estimate_usd": None if hourly_usd is None else round(latency * hourly_usd / 3_600_000, 8),
         "errors": sum(c["error"] is not None for c in calls),
         "precision": None, "recall": None, "disagreements": None,
+        "false_positives": None, "missed": None, "classification_errors": None,
     }
     if len(calls) == 2 and not metrics["errors"]:
         first, second = [c["answer"] for c in calls]
@@ -34,8 +35,13 @@ def measure(domain, calls, hourly_usd=None):
                  if key != "kind" and line != "none" and second[key] == line}
         reference = set(GOLD[domain].items())
         hits = len(reference & pairs)
+        expected_kind = get_case(domain)["kind"]
         metrics.update(precision=hits / len(pairs) if pairs else None,
                        recall=hits / len(reference),
+                       false_positives=sorted(f"{k}/{v}" for k, v in pairs - reference),
+                       missed=sorted(f"{k}/{v}" for k, v in reference - pairs),
+                       classification_errors=sum(c["answer"]["kind"] != expected_kind
+                                                 for c in calls),
                        disagreements=sum(first[k] != second[k] for k in first))
     return metrics
 
@@ -56,7 +62,7 @@ def reconcile(case, rule, answers):
         if len(votes) == 2 and votes[0] != votes[1]:
             reason = f"Désaccord des agents ({votes[0]} / {votes[1]}). " + reason
         elif len(votes) == 2 and status == "verify":
-            reason = "Citation à rapprocher du texte manuellement. " + reason
+            reason = "La citation proposée ne correspond pas aux marqueurs attendus. " + reason
         # These fixture-specific checks override the LLMs, even if they agree.
         if key == "DPA-G" and any("sans choix du responsable" in l["text"] for l in case["lines"]):
             status = "conflict"

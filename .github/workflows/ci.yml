@@ -32,3 +32,5 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Verify the interactive report and summarize decisions
         run: python -m orchestrator.demo >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify recorded document reports without inference
+        run: python -m harness.replay >> "$GITHUB_STEP_SUMMARY"

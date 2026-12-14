@@ -1,421 +1,1549 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Trace explorer · Agentic CI/CD Orchestrator</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>HARNESS · v2 — Revue documentaire en santé et en droit</title>
 <style>
 :root {
-  --ink: #122443; --muted: #51637c; --line: #d7dfeb; --blue: #204ccc;
+  --ink: #122840; --muted: #4a6074; --teal: #006858; --mint: #e3f6f0;
+  --line: #d7e1e6; --paper: #fff; --fog: #f0f5f7; --amber: #854500;
   --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --pad: clamp(16px, 2.2vw, 26px);
 }
 * { box-sizing: border-box }
+[hidden] { display: none !important }
 body {
-  margin: 0; color: var(--ink); background: #f3f6fb;
-  font: 1rem/1.5 system-ui, sans-serif; overflow-wrap: anywhere;
+  margin: 0; background: var(--fog); color: var(--ink); overflow-wrap: anywhere;
+  font: 1rem/1.53 system-ui, -apple-system, sans-serif;
 }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0 }
+h1, h2, h3 { line-height: 1.18; letter-spacing: -.035em }
+h1 { font-size: clamp(2.1rem, 4.5vw, 3.65rem); font-weight: 650 }
+h2 { font-size: clamp(1.45rem, 3vw, 2rem) }
+h3 { font-size: 1.18rem }
+a { color: var(--teal); text-underline-offset: .21em; text-decoration-thickness: .075em }
+a:hover { text-decoration-thickness: .14em }
+button, select { font: inherit; color: inherit; border: 0; cursor: pointer; background: transparent }
+button { padding: 0 }
+button:focus-visible, select:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid #d98409; outline-offset: 3px;
+}
+.wrap { width: min(1160px, 93%); margin: auto }
+.row, .cluster { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px }
+.row { justify-content: space-between }
+.label, .index, .line-id {
+  color: var(--muted); font: 650 .77rem/1.4 var(--mono); letter-spacing: .075em; text-transform: uppercase;
+}
+.hint, small { color: var(--muted); font-size: .9rem }
 header {
-  background: linear-gradient(110deg, #0c1932 23%, transparent 85%),
-              repeating-linear-gradient(90deg, #ffffff09 0 1px, transparent 1px 32px),
-              repeating-linear-gradient(0deg, #ffffff09 0 1px, transparent 1px 32px),
-              linear-gradient(154deg, #10274a 47%, #19489a);
-  color: #fff; padding: 22px 0 64px;
+  background: radial-gradient(ellipse at 92% 10%, #1c565e 0%, transparent 52%),
+              linear-gradient(120deg, #091a2f, #102d45);
+  color: #fff;
 }
-.wrap { width: min(1060px, 93%); margin: auto }
-.brand, .top, .row, .options { display: flex; align-items: center; gap: 12px }
-.brand { font-weight: 630; font-size: .94rem }
-.brand svg { flex: none; color: #73e5ce }
-.top, .row { justify-content: space-between }
-a { color: #ecf5ff; font-size: .91rem; text-underline-offset: 4px }
-h1 { margin: 26px 0 6px; font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -.05em; line-height: 1.12 }
-p, h2, h3 { margin: 0 }
-header p { color: #d6e5f8; max-width: 46rem }
-button { font: inherit; color: inherit; cursor: pointer; border: 0; border-radius: 9px }
-:focus-visible { outline: 3px solid #ec8817; outline-offset: 3px }
-.options {
-  background: #fff; border: 1px solid var(--line); padding: 7px; border-radius: 15px;
-  margin: -30px auto 20px; gap: 6px; box-shadow: 0 5px 16px #042c730d;
+nav { padding: 20px 0; border-bottom: 1px solid #ffffff29 }
+.brand { font: 700 1rem var(--mono); letter-spacing: .07em; gap: 9px }
+.brand svg { color: #81ecce }
+.brand span { color: #a7efd8 }
+nav a { font-size: .92rem; color: #e7f2f8; text-decoration-color: #9eb4bf }
+.hero { position: relative; padding: 32px 0 56px }
+.hero .label { color: #94e6ce; margin-bottom: 8px }
+.hero p:last-child { color: #d7e6ee; margin-top: 12px; max-width: 41rem; font-size: 1.03rem }
+.hero svg { width: 25%; height: 85%; position: absolute; right: 3%; top: 3% }
+.tabs {
+  position: relative; display: flex; width: fit-content; margin: -29px 0 26px;
+  padding: 5px; background: var(--paper); border: 1px solid var(--line); border-radius: 15px;
+  box-shadow: 0 5px 16px #0e35480c;
 }
-.options button {
-  flex: 1; background: transparent; padding: 11px 6px;
-  font-size: .96rem; font-weight: 640; color: var(--muted);
+.tabs button {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-weight: 650; padding: 12px clamp(22px, 4vw, 54px); border-radius: 10px;
 }
-.options button:hover { background: #edf2ff; color: var(--blue) }
-.options button[aria-pressed=true] { color: white; background: var(--blue) }
-.layout { display: grid; grid-template-columns: 29% 1fr; gap: 18px; align-items: start; padding-bottom: 36px }
-section, article, .empty {
-  border-radius: 16px; border: 1px solid var(--line);
-  padding: clamp(18px, 2.45vw, 30px); background: #fff; min-width: 0;
+.tabs button:hover { background: var(--fog) }
+.tabs button[aria-selected=true] { color: #fff; background: var(--teal) }
+.tabs svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.7 }
+.intro { margin: 20px 0 8px }
+#classification { margin-bottom: 18px }
+#series { background: white; max-width: 100%; width: min(295px, 85vw) }
+.run-choice { align-items: flex-start }
+.run-choice label { padding-top: 8px; max-width: 100% }
+.intro p { margin-top: 6px }
+.pill {
+  display: inline-flex; align-items: center; width: fit-content; gap: 7px; border-radius: 18px;
+  padding: 4px 10px; background: #e8eef6; color: #314f77; font-size: .82rem; font-weight: 660;
 }
-h2, h3, .label {
-  text-transform: uppercase; letter-spacing: .1em; font: bold .76rem/1.6 var(--mono);
-  color: var(--muted);
+.pill::before { content: ""; flex: none; width: .5em; height: .5em; background: currentColor; border-radius: 50% }
+.evidence, .declared { background: var(--mint); color: var(--teal) }
+.verify, .missing, .review_required { background: #fff0d6; color: var(--amber) }
+.conflict, .block, .blocked { background: #fce8e7; color: #98332d }
+.workspace { display: grid; grid-template-columns: 1.04fr 1fr; gap: 18px; align-items: start }
+.card {
+  padding: var(--pad); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 16px; box-shadow: 0 3px 8px #18394a04; min-width: 0;
 }
-#goal { font-size: 1.2rem; font-weight: 630; letter-spacing: -.025em; margin-top: 6px }
-section h3, article h2:not(:first-child) { margin-top: 25px }
-#steps { display: grid; gap: 9px; margin: 8px 0 24px }
-#steps button {
-  background: #fff; text-align: left; padding: 12px; border: 1px solid var(--line);
-  font-size: .93rem; font-weight: 650;
+.card > .row + p, .card > h3 + p { margin-top: 7px }
+.paper { position: sticky; top: 12px }
+.paper .row a { font-size: .86rem }
+.lines { list-style: none; padding: 0; margin: 17px 0 0; max-height: 55vh; overflow-y: auto }
+.lines li {
+  display: grid; grid-template-columns: 3.3em 1fr; padding: 11px 9px; border-radius: 6px;
+  border-left: 3px solid transparent; white-space: pre-wrap; scroll-margin: 14px;
 }
-#steps button:hover { border-color: var(--blue) }
-#steps button[aria-pressed=true] {
-  border-color: var(--blue); background: #f0f5ff; color: #173fad; box-shadow: inset 3px 0 var(--blue);
+.lines li:focus-visible { outline-offset: -3px }
+.lines li + li { margin-top: 3px }
+.lines .marked { border-left-color: var(--teal); background: var(--mint) }
+.line-id { padding-top: 4px }
+.marked .line-id { color: var(--teal) }
+#controls-heading { scroll-margin: 20px }
+select {
+  padding: 8px; max-width: 100%; font-size: .89rem; border: 1px solid #b1c2cc; border-radius: 8px;
 }
-small { display: block; font-size: .87rem; font-weight: 450; color: var(--muted); margin-top: 3px }
-#result { border-top: 1px solid var(--line); padding-top: 16px; font-size: .95rem }
-#result strong { display: block; margin-top: 4px }
-#policy { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; margin-top: 10px }
-code { background: #ebf1ff; color: #173c9c; padding: 5px 9px; font: .9rem/1.45 var(--mono); border-radius: 6px }
-#delta { color: var(--muted); font-size: .89rem; margin-top: 9px }
-#checks { list-style: none; padding: 0; margin: 6px 0 20px }
-#checks > li { border-top: 1px solid var(--line); padding: 13px 0 }
-#checks p { color: var(--muted); font-size: .95rem; margin-top: 3px }
-#checks ul { margin-top: 8px; padding-left: 20px; font: .88rem/1.6 var(--mono) }
-.badge { padding: 2px 9px; border-radius: 20px; font-size: .82rem; font-weight: 680; white-space: nowrap }
-.pass { background: #e0f6ee; color: #06634e }
-.fail { background: #ffeaeb; color: #aa263c }
-#outcome { padding: 16px 18px; border-radius: 11px; background: #e1f6ef; color: #115446 }
-#outcome[data-state="revise"] { background: #fff3da; color: #704100 }
-#outcome[data-state="blocked"] { background: #ffeaeb; color: #922536 }
-#outcome p { font-size: .95rem; margin-top: 5px }
-#next { background: #fff; font-weight: 650; padding: 8px 14px; margin-top: 12px; border: 1px solid currentColor }
-#next:hover { text-decoration: underline }
-.empty { margin-top: 20px }
-@media (max-width: 740px) {
-  .layout { grid-template-columns: 1fr; gap: 12px }
-  .options { margin-bottom: 12px; gap: 3px }
-  .options button { font-size: .87rem; padding: 11px 3px }
-  #steps { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); margin-bottom: 12px }
-  #steps button { padding: 10px }
-  section h3 { margin-top: 14px }
-  #goal { font-size: 1.08rem }
-  #result { padding-top: 10px }
-  #result strong { display: inline; margin-left: 10px }
-  .top a { white-space: nowrap }
+#controls { margin-top: 16px; display: grid; gap: 9px }
+.control { border: 1px solid var(--line); border-radius: 10px; scroll-margin: 15px }
+.control.active { border-color: #328d82; background: #f6fcfb }
+.toggle { display: block; text-align: left; width: 100%; border-radius: 10px; padding: 13px 15px }
+.toggle:hover { background: #eaf5f3 }
+.toggle strong { display: block; line-height: 1.4; margin-top: 7px }
+.toggle .row { gap: 8px }
+.toggle .row::after { content: "+"; color: var(--teal); font-size: 1.3rem; line-height: 1 }
+.toggle[aria-expanded=true] .row::after { content: "−" }
+.toggle .pill { margin-left: auto }
+.detail { padding: 0 15px 15px; color: #304558 }
+.detail p { font-size: .95rem }
+.detail .cluster { gap: 7px; margin: 13px 0; font-size: .88rem }
+.detail a { font-size: .88rem }
+.jump { background: #fff; border: 1px solid #83b9b0; border-radius: 7px; padding: 7px 10px; color: var(--teal); font: 650 .88rem var(--mono) }
+.jump:hover { background: var(--mint) }
+.votes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin: 12px 0 }
+.votes > div { background: #e7eef9; color: #233e64; border-radius: 8px; padding: 8px 10px }
+.votes dt { font-size: .79rem; font-weight: 650 }
+.votes dd { font-size: .9rem; margin-top: 3px }
+.votes button { color: inherit; text-decoration: underline; text-underline-offset: .17em }
+.votes button:hover { text-decoration-thickness: .14em }
+.detail .markers { color: var(--teal); font-weight: 625 }
+.audit-link { font-size: .9rem }
+#accuracy { font-weight: 650; color: var(--ink); margin-bottom: 5px }
+.audit { margin: 36px 0 18px }
+.audit ~ .card { margin-bottom: 16px }
+.flow { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px }
+.flow li { border-top: 2px solid #9bcfc4; padding-top: 11px }
+.flow .index { color: var(--teal); margin-right: 7px }
+.flow strong { font-size: .99rem }
+.flow p { color: var(--muted); font-size: .92rem; margin-top: 4px }
+.manifest { margin-top: 18px }
+.manifest > div {
+  padding: 12px 0; display: grid; grid-template-columns: 24% 1fr; gap: 10px; border-top: 1px solid var(--line);
+}
+.manifest dt { font-weight: 630 }
+.manifest dd { display: flex; align-items: center; gap: 12px; justify-content: space-between }
+.manifest .pill { flex-shrink: 0 }
+.metrics { display: grid; grid-template-columns: repeat(6, 1fr); margin: 20px 0 8px; gap: 8px }
+.metrics > div { background: var(--fog); padding: 14px; border-radius: 10px }
+.metrics dt { color: var(--muted); font-size: .86rem }
+.metrics dd { margin-top: 3px; font-size: 1.19rem; font-weight: 675; font-variant-numeric: tabular-nums }
+.metrics .unknown { font-size: .91rem; font-weight: 500 }
+.table-wrap { overflow-x: auto; margin: 18px 0 }
+table { border-collapse: collapse; width: 100%; font-size: .94rem; font-variant-numeric: tabular-nums }
+th, td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--line); min-width: 92px }
+th { color: var(--muted); font-weight: 610; font-size: .89rem }
+tr > :first-child, tr > :last-child { text-align: left }
+td:last-child { max-width: 18rem }
+.notes { padding-left: 19px; margin-top: 10px }
+.notes li + li { margin-top: 6px }
+footer { margin-top: 24px; padding: 0 0 30px }
+.empty { padding: 26px 0 }
+@media (max-width: 980px) {
+  .hero svg { display: none }
+  .metrics { grid-template-columns: repeat(3, 1fr) }
+  .flow { grid-template-columns: repeat(2, 1fr) }
+}
+@media (max-width: 800px) {
+  .workspace { grid-template-columns: 1fr }
+  .paper { position: static; grid-row: 2 }
+  .lines { max-height: none }
+  .manifest > div { grid-template-columns: 1fr; gap: 4px }
+  .manifest dd { flex-wrap: wrap; gap: 7px }
+}
+@media (max-width: 520px) {
+  .brand { font-size: .9rem }
+  nav .cluster { gap: 8px }
+  nav a { font-size: .84rem }
+  .hero { padding-top: 24px }
+  .hero p:last-child { font-size: .98rem }
+  .tabs { width: 100% }
+  .tabs button { flex: 1; padding-inline: 8px }
+  .metrics { grid-template-columns: repeat(2, 1fr) }
+  .flow { grid-template-columns: 1fr }
+  .lines li { grid-template-columns: 2.6em 1fr; padding-inline: 5px }
+  .table-wrap { overflow-x: visible }
+  table, tbody, tr { display: block }
+  thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+  tbody tr { padding: 10px 0; border-top: 1px solid var(--line) }
+  tbody td, tbody th { display: flex; justify-content: space-between; gap: 10px; border: 0; padding: 3px 0 }
+  tbody th { color: var(--ink); font-size: 1rem; margin-bottom: 4px }
+  td:last-child { max-width: none }
+  tbody td::before { content: attr(data-title); color: var(--muted); flex-shrink: 0 }
 }
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
-    <div class="top">
-      <div class="brand">
-        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+    <nav class="row" aria-label="Ressources du projet">
+      <div class="cluster brand">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
           <path d="M7 10v12M10 7h3c9 0 6 16 12 16"/>
           <circle cx="7" cy="7" r="3"/><circle cx="7" cy="25" r="3"/><circle cx="25" cy="23" r="3"/>
         </svg>
-        Agentic CI/CD Orchestrator
+        HARNESS <span>· v2</span>
       </div>
-      <a href="https://github.com/IX-World/Agentic-CICD-Orchestrator">GitHub ↗</a>
+      <div class="cluster"><a href="./v1.html">Démo v1</a><a href="https://github.com/IX-World/Agentic-CICD-Orchestrator">Code source ↗</a></div>
+    </nav>
+    <div class="hero">
+      <p class="label">France / UE · Données synthétiques</p>
+      <h1>Revue documentaire</h1>
+      <svg viewBox="0 0 270 145" fill="none" stroke="#90d5c9" aria-hidden="true">
+        <rect x="48" y="12" width="100" height="118" rx="9" stroke-opacity=".35" transform="rotate(-8 98 71)"/>
+        <rect x="58" y="11" width="100" height="122" rx="9" fill="#163a4e" stroke-width="1.5"/>
+        <path d="M72 30h32M72 42h67M72 51h51M72 81h68M72 90h58M72 114h37" stroke-width="3" stroke-linecap="round" opacity=".58"/>
+        <path d="M72 66h65" stroke="#7defcb" stroke-width="10" stroke-opacity=".18"/>
+        <path d="M72 66h65M137 66h39q9 0 9-9v-9q0-9 9-9h26" stroke="#7defcb" stroke-width="2"/>
+        <circle cx="220" cy="39" r="5" fill="#7defcb"/>
+        <path d="M72 102h45" stroke="#ffd58d" stroke-width="10" stroke-opacity=".18"/>
+        <path d="M72 102h45M117 102h65q9 0 9 9v1q0 9 9 9h43" stroke="#ffd58d" stroke-width="2"/>
+        <circle cx="243" cy="121" r="5" fill="#ffd58d" stroke="#ffd58d"/>
+      </svg>
+      <p>Reliez chaque point de contrôle aux lignes du document. La décision appartient au professionnel. Ces rapports se consultent hors ligne, sans envoi de fichier ni inférence en direct.</p>
     </div>
-    <h1>Trace explorer</h1>
-    <p>Replay three synthetic runs offline. Inspect each proposal, the checks it triggered and the final decision. This viewer makes no model calls and never merges or deploys.</p>
   </div>
 </header>
 <main class="wrap">
-  <p id="empty" class="empty">No run data available. Open a generated copy with JavaScript enabled.</p>
-  <div id="viewer" hidden>
-    <div class="options" id="scenarios" role="group" aria-label="Select a run"></div>
-    <div class="layout">
-      <section aria-label="Run overview">
-        <h2>Goal</h2>
-        <p id="goal"></p>
-        <h3 id="budget"></h3>
-        <div id="steps" role="group" aria-label="Select an attempt"></div>
-        <div id="result"><span class="label">Final state</span><strong id="final"></strong></div>
+  <p class="empty" id="empty">Aucun rapport chargé. Ouvrez la démo générée avec JavaScript activé.</p>
+  <div hidden id="viewer">
+    <div class="row run-choice">
+    <div role="tablist" aria-label="Domaine du dossier" class="tabs">
+      <button id="health" type="button" role="tab" aria-controls="panel" aria-selected="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" stroke-linejoin="round"/></svg>
+        Santé
+      </button>
+      <button id="law" type="button" role="tab" aria-controls="panel" aria-selected="false" tabindex="-1">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v19M6 21h12M3 6h18M6 6l-4 9a5 5 0 0 0 8 0L6 6zm12 0-4 9a5 5 0 0 0 8 0l-4-9z" stroke-linejoin="round"/></svg>
+        Droit
+      </button>
+    </div>
+    <label class="cluster"><strong>Essai</strong>
+      <select id="series" aria-label="Choisir l’essai enregistré">
+        <option value="latest">02 · Qwen3 4B · consigne en français</option>
+        <option value="baseline">01 · Qwen3 1,7B · premier essai</option>
+      </select>
+    </label>
+    </div>
+    <div id="panel" role="tabpanel" aria-labelledby="health" tabindex="0">
+      <div class="row intro">
+        <div><h2 id="title"></h2><p id="context" class="hint"></p></div>
+        <span id="state"></span>
+      </div>
+      <p class="hint" id="classification"></p>
+      <div class="workspace">
+        <section class="card paper" aria-labelledby="paper-title">
+          <div class="row">
+            <h3 id="paper-title">Document synthétique</h3>
+            <a id="back" href="#controls-heading">Retour au contrôle</a>
+          </div>
+          <p class="hint" id="selection" aria-live="polite"></p>
+          <ol class="lines" id="lines" tabindex="0" aria-label="Lignes du document"></ol>
+        </section>
+        <section class="card" aria-labelledby="controls-heading">
+          <div class="row">
+            <h3 id="controls-heading" tabindex="-1">Points de contrôle</h3>
+            <select id="filter" aria-label="Filtrer par constat"></select>
+          </div>
+          <p class="hint">Comparez les propositions des agents aux lignes repérées par les règles en vert. Sélectionnez une ligne pour la lire en contexte.</p>
+          <div id="controls"></div>
+        </section>
+      </div>
+      <h2 class="audit">Journal d’exécution</h2>
+      <section class="card">
+        <div class="row"><h3>Parcours du dossier</h3><span class="pill" id="mode"></span></div>
+        <p class="hint" id="trace"></p>
+        <div id="run-link" class="audit-link"></div>
+        <ol class="flow">
+          <li><span class="index">01</span><strong>Précontrôle</strong><p>Le programme vérifie l’empreinte du document fictif et l’inventaire simulé avant de solliciter le modèle.</p></li>
+          <li><span class="index">02</span><strong>Agent lecteur</strong><p>Il propose un type de document et, pour chaque sujet soumis, une ligne ou une absence de passage.</p></li>
+          <li><span class="index">03</span><strong>Agent critique</strong><p>Le même modèle reçoit les choix du lecteur et relit le document pour les confirmer ou les corriger.</p></li>
+          <li><span class="index">04</span><strong>Règles et décision</strong><p>Des règles déterministes recoupent les votes avec les marqueurs du texte. Le professionnel vérifie les sources et décide de la suite.</p></li>
+        </ol>
       </section>
-      <article aria-live="polite" aria-label="Attempt details">
-        <h2 id="proposal"></h2>
-        <div id="policy"></div>
-        <p id="delta"></p>
-        <h2>Agent checks</h2>
-        <ul id="checks"></ul>
-        <div id="outcome">
-          <strong id="decision"></strong>
-          <p id="reason"></p>
-          <button type="button" id="next">Inspect next attempt →</button>
+      <section class="card">
+        <h3>Manifeste d’infrastructure simulé</h3>
+        <p class="hint">Ces déclarations décrivent le scénario fictif. <a href="https://github.com/IX-World/Agentic-CICD-Orchestrator/blob/main/docs-cadre-fr.md">Consulter le cadre pédagogique et les vérifications à mener ↗</a></p>
+        <dl class="manifest" id="manifest"></dl>
+      </section>
+      <section class="card">
+        <h3>Mesures et erreurs</h3>
+        <dl class="metrics" id="metrics"></dl>
+        <p class="hint">La latence cumulée exclut le chargement du modèle. Le coût API exclut le matériel et l’électricité. Un tiret indique une valeur indisponible.</p>
+        <div class="table-wrap">
+          <table aria-label="Détail des appels par agent">
+            <thead><tr><th scope="col">Agent</th><th scope="col">Latence</th><th scope="col">Jetons entrants</th><th scope="col">Jetons sortants</th><th scope="col">Coût API</th><th scope="col">Erreur d’appel</th></tr></thead>
+            <tbody id="calls"></tbody>
+          </table>
+          <p id="no-calls" class="hint">Aucun appel enregistré.</p>
         </div>
-      </article>
+        <p class="hint" id="accuracy"></p>
+        <p id="exceptions"></p>
+        <p class="hint">Le consensus retient une paire contrôle–ligne si les deux agents proposent la même ligne, hors réponses « none ». La précision indique la part de ces paires qui figurent dans la référence annotée. Le rappel indique la part des paires de référence retrouvées par consensus.</p>
+        <p class="hint">Les désaccords comptent aussi les différences de classement du document. Ces mesures de repérage se lisent séparément pour chacun des deux exemples synthétiques. Elles n’évaluent aucune conformité.</p>
+        <ul class="notes" id="notes"></ul>
+      </section>
+      <section class="card">
+        <h3>Références officielles</h3>
+        <p class="hint">Les liens externes nécessitent une connexion. Vérifiez la version applicable à votre situation.</p>
+        <ul class="notes" id="sources"></ul>
+      </section>
     </div>
   </div>
 </main>
-<script type="application/json" id="runs">[
+<footer class="wrap hint">Démonstration pédagogique sur données fictives. Toute décision médicale ou juridique relève d’un professionnel qualifié.</footer>
+<script type="application/json" id="reports">[
   {
-    "scenario": "repair",
-    "goal": "Standardize spacing without losing accents or changing letter case.",
+    "domain": "health",
+    "title": "Lettre de liaison à la sortie",
+    "reviewer": "Médecin hospitalier",
+    "mode": "live",
+    "model": "qwen3-4b-q4-k-m",
+    "recorded_at": "2026-12-14",
+    "reference_date": "2026-12-14",
+    "document_sha256": "a786ffe3fb1af207b1a3f750d512c4e8cfbd2e953885691d3198e6a8fa2a5cd1",
     "state": "review_required",
-    "budget": 2,
-    "attempts": [
+    "kind": "discharge_letter",
+    "lines": [
       {
-        "number": 1,
-        "policy": [
-          "nfc",
-          "collapse_spaces",
-          "strip_accents"
-        ],
-        "checks": [
-          {
-            "agent": "tests",
-            "passed": false,
-            "summary": "2 of 4 examples passed",
-            "findings": [
-              "Case 1: expected 'Café noir', got 'Cafe noir'.",
-              "Case 3: expected 'MĀLĀM Ɓ', got 'MALAM Ɓ'."
-            ]
-          },
-          {
-            "agent": "quality",
-            "passed": false,
-            "summary": "Policy contract violated",
-            "findings": [
-              "strip_accents violates the requirement to preserve accents."
-            ]
-          },
-          {
-            "agent": "docs",
-            "passed": true,
-            "summary": "All operations documented",
-            "findings": []
-          }
-        ],
-        "decision": "revise",
-        "reason": "Remove strip_accents."
+        "id": "L01",
+        "text": "LETTRE DE LIAISON À LA SORTIE · Simulation pédagogique"
       },
       {
-        "number": 2,
-        "policy": [
-          "nfc",
-          "collapse_spaces"
-        ],
-        "checks": [
-          {
-            "agent": "tests",
-            "passed": true,
-            "summary": "4 of 4 examples passed",
-            "findings": []
-          },
-          {
-            "agent": "quality",
-            "passed": true,
-            "summary": "Preservation and repeatability verified",
-            "findings": []
-          },
-          {
-            "agent": "docs",
-            "passed": true,
-            "summary": "All operations documented",
-            "findings": []
-          }
-        ],
-        "decision": "review_required",
-        "reason": "All checks passed. A human must decide whether to adopt the policy."
-      }
-    ]
-  },
-  {
-    "scenario": "clean",
-    "goal": "Normalize search keys while keeping their accents.",
-    "state": "review_required",
-    "budget": 2,
-    "attempts": [
+        "id": "L02",
+        "text": "Patient fictif P-04. Médecin traitant MT-12. Médecin hospitalier MH-07. Admission directe."
+      },
       {
-        "number": 1,
-        "policy": [
-          "nfc",
-          "casefold",
-          "collapse_spaces"
-        ],
-        "checks": [
-          {
-            "agent": "tests",
-            "passed": true,
-            "summary": "4 of 4 examples passed",
-            "findings": []
-          },
-          {
-            "agent": "quality",
-            "passed": true,
-            "summary": "Preservation and repeatability verified",
-            "findings": []
-          },
-          {
-            "agent": "docs",
-            "passed": true,
-            "summary": "All operations documented",
-            "findings": []
-          }
-        ],
-        "decision": "review_required",
-        "reason": "All checks passed. A human must decide whether to adopt the policy."
+        "id": "L03",
+        "text": "Entrée le 11/12/2026 par admission programmée. Sortie le 12/12/2026 avec retour à domicile."
+      },
+      {
+        "id": "L04",
+        "text": "Motif du séjour — observation programmée dans le scénario de formation."
+      },
+      {
+        "id": "L05",
+        "text": "Synthèse du séjour — observation terminée. Aucun événement particulier dans cet exercice."
+      },
+      {
+        "id": "L06",
+        "text": "Traitements de sortie — aucun dans cette simulation. Aucun traitement antérieur arrêté ou remplacé."
+      },
+      {
+        "id": "L07",
+        "text": "Résultats en attente — compte rendu fictif LAB-08. La date de disponibilité reste à confirmer."
+      },
+      {
+        "id": "L08",
+        "text": "Document pédagogique sans valeur médicale."
       }
-    ]
+    ],
+    "infrastructure": [
+      {
+        "label": "Source fictive",
+        "value": "Export texte après OCR simulé, issu d’un dossier patient fictif.",
+        "status": "declared"
+      },
+      {
+        "label": "Zone de revue",
+        "value": "Bureau du médecin hospitalier simulé. Aucune écriture au dossier.",
+        "status": "declared"
+      },
+      {
+        "label": "Frontière technique",
+        "value": "Extraits publics → modèle local → identifiants de lignes. Aucun connecteur métier.",
+        "status": "declared"
+      },
+      {
+        "label": "Résidence",
+        "value": "Établissement fictif en France. Localisation des traitements réels à documenter.",
+        "status": "verify"
+      },
+      {
+        "label": "Sauvegardes",
+        "value": "Conservation et habilitations à demander au responsable du système documentaire.",
+        "status": "verify"
+      },
+      {
+        "label": "Pièces à obtenir",
+        "value": "Traces de remise, de transmission confidentielle et de prise en charge du résultat en attente.",
+        "status": "verify"
+      }
+    ],
+    "controls": [
+      {
+        "id": "MED-01",
+        "label": "Patient et médecins identifiés",
+        "status": "evidence",
+        "evidence": [
+          "L02"
+        ],
+        "reason": "Vérifier les identités et, si nécessaire, celle du praticien adresseur.",
+        "source": "CSP"
+      },
+      {
+        "id": "MED-02",
+        "label": "Dates et modalités d’entrée et de sortie",
+        "status": "evidence",
+        "evidence": [
+          "L03"
+        ],
+        "reason": "Comparer dates et modalités au dossier de séjour.",
+        "source": "CSP"
+      },
+      {
+        "id": "MED-03",
+        "label": "Motif d’hospitalisation",
+        "status": "evidence",
+        "evidence": [
+          "L04"
+        ],
+        "reason": "Confirmer le motif du séjour avec le médecin rédacteur.",
+        "source": "CSP"
+      },
+      {
+        "id": "MED-04",
+        "label": "Synthèse du séjour",
+        "status": "evidence",
+        "evidence": [
+          "L05"
+        ],
+        "reason": "Revoir les événements et éléments particuliers applicables avec l’équipe.",
+        "source": "CSP"
+      },
+      {
+        "id": "MED-05",
+        "label": "Traitements de sortie et modifications",
+        "status": "evidence",
+        "evidence": [
+          "L06"
+        ],
+        "reason": "Revoir prescriptions, arrêts, remplacements, motifs, posologie et durée selon le cas.",
+        "source": "CSP"
+      },
+      {
+        "id": "MED-06",
+        "label": "Résultats en attente",
+        "status": "evidence",
+        "evidence": [
+          "L07"
+        ],
+        "reason": "Identifier qui recevra le résultat, quand et comment il sera communiqué.",
+        "source": "CSP"
+      },
+      {
+        "id": "MED-07",
+        "label": "Suites à donner et suivi",
+        "status": "missing",
+        "evidence": [],
+        "reason": "Le résultat annoncé appelle une vérification du suivi et du responsable à contacter.",
+        "source": "CSP"
+      },
+      {
+        "id": "MED-08",
+        "label": "Remise, compréhension et transmission",
+        "status": "verify",
+        "evidence": [],
+        "reason": "Vérifier les preuves de remise et de compréhension, les destinataires, le jour et le canal de transmission selon la situation.",
+        "source": "CSP"
+      }
+    ],
+    "sources": [
+      {
+        "id": "CSP",
+        "title": "CSP · R. 1112-1-2",
+        "url": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000055230260"
+      }
+    ],
+    "calls": [
+      {
+        "agent": "reader",
+        "error": null,
+        "answer": {
+          "kind": "discharge_letter",
+          "MED-01": "L02",
+          "MED-02": "L03",
+          "MED-03": "L04",
+          "MED-04": "L05",
+          "MED-05": "L06",
+          "MED-06": "L07",
+          "MED-07": "none"
+        },
+        "cost_usd": 0,
+        "input_tokens": 767,
+        "output_tokens": 94,
+        "latency_ms": 28682
+      },
+      {
+        "agent": "critic",
+        "error": null,
+        "answer": {
+          "kind": "discharge_letter",
+          "MED-01": "L02",
+          "MED-02": "L03",
+          "MED-03": "L04",
+          "MED-04": "L05",
+          "MED-05": "L06",
+          "MED-06": "L07",
+          "MED-07": "none"
+        },
+        "cost_usd": 0,
+        "input_tokens": 891,
+        "output_tokens": 94,
+        "latency_ms": 32467
+      }
+    ],
+    "metrics": {
+      "input_tokens": 1658,
+      "output_tokens": 188,
+      "latency_ms": 61149,
+      "cost_usd": 0,
+      "compute_estimate_usd": null,
+      "errors": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "disagreements": 0,
+      "false_positives": [],
+      "missed": [],
+      "classification_errors": 0
+    },
+    "notes": [
+      "Un résultat est annoncé. Le médecin doit préciser qui en assurera le suivi.",
+      "Aucune interprétation de résultat ni recommandation de traitement. Les identifiants sont inventés."
+    ],
+    "series": "latest",
+    "run_url": "https://github.com/IX-World/Agentic-CICD-Orchestrator/actions/runs/49319091303"
   },
   {
-    "scenario": "blocked",
-    "goal": "Keep the original case even though one example asks for lowercase.",
+    "domain": "law",
+    "title": "Accord de sous-traitance de données de santé",
+    "reviewer": "Avocat et délégué à la protection des données",
+    "mode": "live",
+    "model": "qwen3-4b-q4-k-m",
+    "recorded_at": "2026-12-14",
+    "reference_date": "2026-12-14",
+    "document_sha256": "4f6419e718ce1cb08c851e5c11a9d39f56f97543ef109034c342b3c90133e3d0",
+    "state": "review_required",
+    "kind": "processing_agreement",
+    "lines": [
+      {
+        "id": "L01",
+        "text": "ACCORD DE SOUS-TRAITANCE · Annexe de démonstration"
+      },
+      {
+        "id": "L02",
+        "text": "Objet et durée — archivage technique des comptes rendus de patients fictifs pendant douze mois. Le responsable définit la finalité et contrôle le service."
+      },
+      {
+        "id": "L03",
+        "text": "Instructions — le prestataire agit sur instructions documentées du responsable, y compris pour tout transfert international."
+      },
+      {
+        "id": "L04",
+        "text": "Confidentialité — les personnes habilitées sont tenues au secret contractuel."
+      },
+      {
+        "id": "L05",
+        "text": "Sécurité — le prestataire prend les mesures prévues à l’article 32. L’annexe technique reste à obtenir."
+      },
+      {
+        "id": "L06",
+        "text": "Sous-traitance ultérieure — autorisation écrite préalable du responsable et reprise des obligations par le prestataire suivant."
+      },
+      {
+        "id": "L07",
+        "text": "Droits des personnes — assistance au responsable pour répondre aux demandes d’accès et de rectification."
+      },
+      {
+        "id": "L08",
+        "text": "Fin de prestation — le prestataire garde systématiquement toutes les copies pendant dix ans, sans choix du responsable."
+      },
+      {
+        "id": "L09",
+        "text": "Contrôle — preuves accessibles au responsable, audits et inspections autorisés. Alerte immédiate en cas d’instruction présumée illicite."
+      },
+      {
+        "id": "L10",
+        "text": "Exemple fictif, aucune donnée de patient ni signature."
+      }
+    ],
+    "infrastructure": [
+      {
+        "label": "Source fictive",
+        "value": "Annexe textuelle fictive d’un contrat d’archivage en santé.",
+        "status": "declared"
+      },
+      {
+        "label": "Zone de revue",
+        "value": "Revue conjointe avocat et délégué à la protection des données. Aucune signature.",
+        "status": "declared"
+      },
+      {
+        "label": "Frontière technique",
+        "value": "Extraits publics → modèle local → identifiants de lignes. Aucun connecteur métier.",
+        "status": "declared"
+      },
+      {
+        "label": "Résidence",
+        "value": "Région UE déclarée dans le scénario. Lieux des accès et transferts à vérifier.",
+        "status": "verify"
+      },
+      {
+        "label": "Sauvegardes",
+        "value": "Opérateur et durée des sauvegardes inconnus. Rapprocher de la liste des sous-traitants.",
+        "status": "verify"
+      },
+      {
+        "label": "Pièces à obtenir",
+        "value": "Annexe de sécurité, politique de restitution, preuves d’audits et périmètre HDS à vérifier si applicable.",
+        "status": "verify"
+      }
+    ],
+    "controls": [
+      {
+        "id": "DPA-00",
+        "label": "Objet, durée, finalité et périmètre",
+        "status": "evidence",
+        "evidence": [
+          "L02"
+        ],
+        "reason": "Revoir nature, finalité, types de données, personnes, obligations et droits du responsable.",
+        "source": "RGPD"
+      },
+      {
+        "id": "DPA-A",
+        "label": "Instructions documentées et transferts",
+        "status": "evidence",
+        "evidence": [
+          "L03"
+        ],
+        "reason": "Examiner les exceptions légales, les instructions et les garanties de transfert.",
+        "source": "RGPD"
+      },
+      {
+        "id": "DPA-B",
+        "label": "Confidentialité des personnes habilitées",
+        "status": "evidence",
+        "evidence": [
+          "L04"
+        ],
+        "reason": "Vérifier les engagements individuels ou les obligations légales.",
+        "source": "RGPD"
+      },
+      {
+        "id": "DPA-C",
+        "label": "Mesures de sécurité de l’article 32",
+        "status": "verify",
+        "evidence": [
+          "L05"
+        ],
+        "reason": "Demander l’annexe technique, évaluer son contenu et vérifier les mesures réelles.",
+        "source": "RGPD"
+      },
+      {
+        "id": "DPA-D",
+        "label": "Sous-traitance ultérieure",
+        "status": "evidence",
+        "evidence": [
+          "L06"
+        ],
+        "reason": "Contrôler la chaîne de prestataires, les modalités d’autorisation et les obligations répercutées.",
+        "source": "RGPD"
+      },
+      {
+        "id": "DPA-E",
+        "label": "Assistance aux droits des personnes",
+        "status": "evidence",
+        "evidence": [
+          "L07"
+        ],
+        "reason": "Examiner l’ensemble des droits applicables et le processus de réponse.",
+        "source": "RGPD"
+      },
+      {
+        "id": "DPA-F",
+        "label": "Assistance aux obligations des articles 32 à 36",
+        "status": "verify",
+        "evidence": [],
+        "reason": "La citation proposée ne correspond pas aux marqueurs attendus. Rechercher les dispositions sur incidents, analyses d’impact et consultations.",
+        "source": "RGPD"
+      },
+      {
+        "id": "DPA-G",
+        "label": "Sort des données et des copies en fin de service",
+        "status": "conflict",
+        "evidence": [
+          "L08"
+        ],
+        "reason": "Faire examiner la conservation imposée, le choix du responsable, le sort des copies et les exceptions légales.",
+        "source": "RGPD"
+      },
+      {
+        "id": "DPA-H",
+        "label": "Preuves, audits et alerte sur les instructions",
+        "status": "evidence",
+        "evidence": [
+          "L09"
+        ],
+        "reason": "Vérifier la contribution aux audits, l’accès aux éléments de preuve et la procédure d’alerte.",
+        "source": "RGPD"
+      },
+      {
+        "id": "HDS",
+        "label": "Périmètre d’hébergement de données de santé",
+        "status": "verify",
+        "evidence": [],
+        "reason": "Qualifier l’activité, les acteurs et les exceptions. Si le régime s’applique, vérifier le contrat, le certificat, les activités, la validité et les sauvegardes.",
+        "source": "HDS"
+      }
+    ],
+    "sources": [
+      {
+        "id": "RGPD",
+        "title": "RGPD · art. 28",
+        "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX%3A32016R0679#art_28"
+      },
+      {
+        "id": "CNIL",
+        "title": "CNIL · chapitre IV",
+        "url": "https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre4"
+      },
+      {
+        "id": "HDS",
+        "title": "CSP · L. 1111-8",
+        "url": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000049577902"
+      },
+      {
+        "id": "ANS",
+        "title": "ANS · vérification des certificats HDS",
+        "url": "https://esante.gouv.fr/produits-services/cybersecurite/hds/liste-des-hebergeurs-certifies"
+      }
+    ],
+    "calls": [
+      {
+        "agent": "reader",
+        "error": null,
+        "answer": {
+          "kind": "processing_agreement",
+          "DPA-00": "L02",
+          "DPA-A": "L03",
+          "DPA-B": "L04",
+          "DPA-C": "L05",
+          "DPA-D": "L06",
+          "DPA-E": "L07",
+          "DPA-F": "L08",
+          "DPA-G": "L08",
+          "DPA-H": "L09"
+        },
+        "cost_usd": 0,
+        "input_tokens": 953,
+        "output_tokens": 113,
+        "latency_ms": 30526
+      },
+      {
+        "agent": "critic",
+        "error": null,
+        "answer": {
+          "kind": "processing_agreement",
+          "DPA-00": "L02",
+          "DPA-A": "L03",
+          "DPA-B": "L04",
+          "DPA-C": "L05",
+          "DPA-D": "L06",
+          "DPA-E": "L07",
+          "DPA-F": "L08",
+          "DPA-G": "L08",
+          "DPA-H": "L09"
+        },
+        "cost_usd": 0,
+        "input_tokens": 1094,
+        "output_tokens": 113,
+        "latency_ms": 33854
+      }
+    ],
+    "metrics": {
+      "input_tokens": 2047,
+      "output_tokens": 226,
+      "latency_ms": 64380,
+      "cost_usd": 0,
+      "compute_estimate_usd": null,
+      "errors": 0,
+      "precision": 0.8888888888888888,
+      "recall": 1.0,
+      "disagreements": 0,
+      "false_positives": [
+        "DPA-F/L08"
+      ],
+      "missed": [],
+      "classification_errors": 0
+    },
+    "notes": [
+      "L’archivage décrit impose de qualifier le service réel. Une région déclarée ne démontre aucune certification.",
+      "Le contrôle de cohérence signale une conservation systématique à examiner avec l’avocat. Il ne tranche pas sa licéité."
+    ],
+    "series": "latest",
+    "run_url": "https://github.com/IX-World/Agentic-CICD-Orchestrator/actions/runs/49319091303"
+  },
+  {
+    "domain": "health",
+    "title": "Lettre de liaison à la sortie",
+    "reviewer": "Médecin hospitalier",
+    "mode": "live",
+    "model": "qwen3-1.7b-q8",
+    "recorded_at": "2026-12-14",
+    "reference_date": "2026-12-14",
+    "document_sha256": "a786ffe3fb1af207b1a3f750d512c4e8cfbd2e953885691d3198e6a8fa2a5cd1",
+    "state": "review_required",
+    "kind": "discharge_letter",
+    "lines": [
+      {
+        "id": "L01",
+        "text": "LETTRE DE LIAISON À LA SORTIE · Simulation pédagogique"
+      },
+      {
+        "id": "L02",
+        "text": "Patient fictif P-04. Médecin traitant MT-12. Médecin hospitalier MH-07. Admission directe."
+      },
+      {
+        "id": "L03",
+        "text": "Entrée le 11/12/2026 par admission programmée. Sortie le 12/12/2026 avec retour à domicile."
+      },
+      {
+        "id": "L04",
+        "text": "Motif du séjour — observation programmée dans le scénario de formation."
+      },
+      {
+        "id": "L05",
+        "text": "Synthèse du séjour — observation terminée. Aucun événement particulier dans cet exercice."
+      },
+      {
+        "id": "L06",
+        "text": "Traitements de sortie — aucun dans cette simulation. Aucun traitement antérieur arrêté ou remplacé."
+      },
+      {
+        "id": "L07",
+        "text": "Résultats en attente — compte rendu fictif LAB-08. La date de disponibilité reste à confirmer."
+      },
+      {
+        "id": "L08",
+        "text": "Document pédagogique sans valeur médicale."
+      }
+    ],
+    "infrastructure": [
+      {
+        "label": "Source fictive",
+        "value": "Export texte après OCR simulé, issu d’un dossier patient fictif.",
+        "status": "declared"
+      },
+      {
+        "label": "Zone de revue",
+        "value": "Bureau du médecin hospitalier simulé. Aucune écriture au dossier.",
+        "status": "declared"
+      },
+      {
+        "label": "Frontière technique",
+        "value": "Extraits publics → modèle local → identifiants de lignes. Aucun connecteur métier.",
+        "status": "declared"
+      },
+      {
+        "label": "Résidence",
+        "value": "Établissement fictif en France. Localisation des traitements réels à documenter.",
+        "status": "verify"
+      },
+      {
+        "label": "Sauvegardes",
+        "value": "Conservation et habilitations à demander au responsable du système documentaire.",
+        "status": "verify"
+      },
+      {
+        "label": "Pièces à obtenir",
+        "value": "Traces de remise, de transmission confidentielle et de prise en charge du résultat en attente.",
+        "status": "verify"
+      }
+    ],
+    "controls": [
+      {
+        "id": "MED-01",
+        "label": "Patient et médecins identifiés",
+        "status": "evidence",
+        "evidence": [
+          "L02"
+        ],
+        "reason": "Vérifier les identités et, si nécessaire, celle du praticien adresseur.",
+        "source": "CSP"
+      },
+      {
+        "id": "MED-02",
+        "label": "Dates et modalités d’entrée et de sortie",
+        "status": "evidence",
+        "evidence": [
+          "L03"
+        ],
+        "reason": "Comparer dates et modalités au dossier de séjour.",
+        "source": "CSP"
+      },
+      {
+        "id": "MED-03",
+        "label": "Motif d’hospitalisation",
+        "status": "evidence",
+        "evidence": [
+          "L04"
+        ],
+        "reason": "Confirmer le motif du séjour avec le médecin rédacteur.",
+        "source": "CSP"
+      },
+      {
+        "id": "MED-04",
+        "label": "Synthèse du séjour",
+        "status": "evidence",
+        "evidence": [
+          "L05"
+        ],
+        "reason": "Revoir les événements et éléments particuliers applicables avec l’équipe.",
+        "source": "CSP"
+      },
+      {
+        "id": "MED-05",
+        "label": "Traitements de sortie et modifications",
+        "status": "evidence",
+        "evidence": [
+          "L06"
+        ],
+        "reason": "Revoir prescriptions, arrêts, remplacements, motifs, posologie et durée selon le cas.",
+        "source": "CSP"
+      },
+      {
+        "id": "MED-06",
+        "label": "Résultats en attente",
+        "status": "evidence",
+        "evidence": [
+          "L07"
+        ],
+        "reason": "Identifier qui recevra le résultat, quand et comment il sera communiqué.",
+        "source": "CSP"
+      },
+      {
+        "id": "MED-07",
+        "label": "Suites à donner et suivi",
+        "status": "missing",
+        "evidence": [],
+        "reason": "La citation proposée ne correspond pas aux marqueurs attendus. Le résultat annoncé appelle une vérification du suivi et du responsable à contacter.",
+        "source": "CSP"
+      },
+      {
+        "id": "MED-08",
+        "label": "Remise, compréhension et transmission",
+        "status": "verify",
+        "evidence": [],
+        "reason": "Vérifier les preuves de remise et de compréhension, les destinataires, le jour et le canal de transmission selon la situation.",
+        "source": "CSP"
+      }
+    ],
+    "sources": [
+      {
+        "id": "CSP",
+        "title": "CSP · R. 1112-1-2",
+        "url": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000055230260"
+      }
+    ],
+    "calls": [
+      {
+        "agent": "reader",
+        "error": null,
+        "answer": {
+          "kind": "discharge_letter",
+          "MED-01": "L02",
+          "MED-02": "L03",
+          "MED-03": "L04",
+          "MED-04": "L05",
+          "MED-05": "L06",
+          "MED-06": "L07",
+          "MED-07": "L08"
+        },
+        "cost_usd": 0,
+        "input_tokens": 504,
+        "output_tokens": 96,
+        "latency_ms": 17667
+      },
+      {
+        "agent": "critic",
+        "error": null,
+        "answer": {
+          "kind": "discharge_letter",
+          "MED-01": "L02",
+          "MED-02": "L03",
+          "MED-03": "L04",
+          "MED-04": "L05",
+          "MED-05": "L06",
+          "MED-06": "L07",
+          "MED-07": "L08"
+        },
+        "cost_usd": 0,
+        "input_tokens": 621,
+        "output_tokens": 96,
+        "latency_ms": 19662
+      }
+    ],
+    "metrics": {
+      "input_tokens": 1125,
+      "output_tokens": 192,
+      "latency_ms": 37329,
+      "cost_usd": 0,
+      "compute_estimate_usd": null,
+      "errors": 0,
+      "precision": 0.8571428571428571,
+      "recall": 1.0,
+      "disagreements": 0,
+      "false_positives": [
+        "MED-07/L08"
+      ],
+      "missed": [],
+      "classification_errors": 0
+    },
+    "notes": [
+      "Un résultat est annoncé. Le médecin doit préciser qui en assurera le suivi.",
+      "Aucune interprétation de résultat ni recommandation de traitement. Les identifiants sont inventés."
+    ],
+    "series": "baseline",
+    "run_url": "https://github.com/IX-World/Agentic-CICD-Orchestrator/actions/runs/49277188674"
+  },
+  {
+    "domain": "law",
+    "title": "Accord de sous-traitance de données de santé",
+    "reviewer": "Avocat et délégué à la protection des données",
+    "mode": "live",
+    "model": "qwen3-1.7b-q8",
+    "recorded_at": "2026-12-14",
+    "reference_date": "2026-12-14",
+    "document_sha256": "4f6419e718ce1cb08c851e5c11a9d39f56f97543ef109034c342b3c90133e3d0",
     "state": "blocked",
-    "budget": 2,
-    "attempts": [
+    "kind": "unknown",
+    "lines": [
       {
-        "number": 1,
-        "policy": [
-          "nfc",
-          "collapse_spaces",
-          "casefold"
-        ],
-        "checks": [
-          {
-            "agent": "tests",
-            "passed": false,
-            "summary": "2 of 3 examples passed",
-            "findings": [
-              "Case 2: expected 'Ɓ', got 'ɓ'."
-            ]
-          },
-          {
-            "agent": "quality",
-            "passed": false,
-            "summary": "Policy contract violated",
-            "findings": [
-              "casefold violates the requirement to preserve case."
-            ]
-          },
-          {
-            "agent": "docs",
-            "passed": false,
-            "summary": "Missing operation documentation",
-            "findings": [
-              "Undocumented operation: casefold."
-            ]
-          }
-        ],
-        "decision": "revise",
-        "reason": "Remove casefold."
+        "id": "L01",
+        "text": "ACCORD DE SOUS-TRAITANCE · Annexe de démonstration"
       },
       {
-        "number": 2,
-        "policy": [
-          "nfc",
-          "collapse_spaces"
-        ],
-        "checks": [
-          {
-            "agent": "tests",
-            "passed": false,
-            "summary": "2 of 3 examples passed",
-            "findings": [
-              "Case 1: expected 'kano', got 'KANO'."
-            ]
-          },
-          {
-            "agent": "quality",
-            "passed": true,
-            "summary": "Preservation and repeatability verified",
-            "findings": []
-          },
-          {
-            "agent": "docs",
-            "passed": true,
-            "summary": "All operations documented",
-            "findings": []
-          }
-        ],
-        "decision": "blocked",
-        "reason": "Attempt budget exhausted. Review the failing checks."
+        "id": "L02",
+        "text": "Objet et durée — archivage technique des comptes rendus de patients fictifs pendant douze mois. Le responsable définit la finalité et contrôle le service."
+      },
+      {
+        "id": "L03",
+        "text": "Instructions — le prestataire agit sur instructions documentées du responsable, y compris pour tout transfert international."
+      },
+      {
+        "id": "L04",
+        "text": "Confidentialité — les personnes habilitées sont tenues au secret contractuel."
+      },
+      {
+        "id": "L05",
+        "text": "Sécurité — le prestataire prend les mesures prévues à l’article 32. L’annexe technique reste à obtenir."
+      },
+      {
+        "id": "L06",
+        "text": "Sous-traitance ultérieure — autorisation écrite préalable du responsable et reprise des obligations par le prestataire suivant."
+      },
+      {
+        "id": "L07",
+        "text": "Droits des personnes — assistance au responsable pour répondre aux demandes d’accès et de rectification."
+      },
+      {
+        "id": "L08",
+        "text": "Fin de prestation — le prestataire garde systématiquement toutes les copies pendant dix ans, sans choix du responsable."
+      },
+      {
+        "id": "L09",
+        "text": "Contrôle — preuves accessibles au responsable, audits et inspections autorisés. Alerte immédiate en cas d’instruction présumée illicite."
+      },
+      {
+        "id": "L10",
+        "text": "Exemple fictif, aucune donnée de patient ni signature."
       }
-    ]
+    ],
+    "infrastructure": [
+      {
+        "label": "Source fictive",
+        "value": "Annexe textuelle fictive d’un contrat d’archivage en santé.",
+        "status": "declared"
+      },
+      {
+        "label": "Zone de revue",
+        "value": "Revue conjointe avocat et délégué à la protection des données. Aucune signature.",
+        "status": "declared"
+      },
+      {
+        "label": "Frontière technique",
+        "value": "Extraits publics → modèle local → identifiants de lignes. Aucun connecteur métier.",
+        "status": "declared"
+      },
+      {
+        "label": "Résidence",
+        "value": "Région UE déclarée dans le scénario. Lieux des accès et transferts à vérifier.",
+        "status": "verify"
+      },
+      {
+        "label": "Sauvegardes",
+        "value": "Opérateur et durée des sauvegardes inconnus. Rapprocher de la liste des sous-traitants.",
+        "status": "verify"
+      },
+      {
+        "label": "Pièces à obtenir",
+        "value": "Annexe de sécurité, politique de restitution, preuves d’audits et périmètre HDS à vérifier si applicable.",
+        "status": "verify"
+      }
+    ],
+    "controls": [
+      {
+        "id": "DPA-00",
+        "label": "Objet, durée, finalité et périmètre",
+        "status": "verify",
+        "evidence": [
+          "L02"
+        ],
+        "reason": "Revoir nature, finalité, types de données, personnes, obligations et droits du responsable.",
+        "source": "RGPD"
+      },
+      {
+        "id": "DPA-A",
+        "label": "Instructions documentées et transferts",
+        "status": "verify",
+        "evidence": [
+          "L03"
+        ],
+        "reason": "Examiner les exceptions légales, les instructions et les garanties de transfert.",
+        "source": "RGPD"
+      },
+      {
+        "id": "DPA-B",
+        "label": "Confidentialité des personnes habilitées",
+        "status": "verify",
+        "evidence": [
+          "L04"
+        ],
+        "reason": "Vérifier les engagements individuels ou les obligations légales.",
+        "source": "RGPD"
+      },
+      {
+        "id": "DPA-C",
+        "label": "Mesures de sécurité de l’article 32",
+        "status": "verify",
+        "evidence": [
+          "L05"
+        ],
+        "reason": "Demander l’annexe technique, évaluer son contenu et vérifier les mesures réelles.",
+        "source": "RGPD"
+      },
+      {
+        "id": "DPA-D",
+        "label": "Sous-traitance ultérieure",
+        "status": "verify",
+        "evidence": [
+          "L06"
+        ],
+        "reason": "Contrôler la chaîne de prestataires, les modalités d’autorisation et les obligations répercutées.",
+        "source": "RGPD"
+      },
+      {
+        "id": "DPA-E",
+        "label": "Assistance aux droits des personnes",
+        "status": "verify",
+        "evidence": [
+          "L07"
+        ],
+        "reason": "Examiner l’ensemble des droits applicables et le processus de réponse.",
+        "source": "RGPD"
+      },
+      {
+        "id": "DPA-F",
+        "label": "Assistance aux obligations des articles 32 à 36",
+        "status": "verify",
+        "evidence": [],
+        "reason": "Rechercher les dispositions sur incidents, analyses d’impact et consultations.",
+        "source": "RGPD"
+      },
+      {
+        "id": "DPA-G",
+        "label": "Sort des données et des copies en fin de service",
+        "status": "conflict",
+        "evidence": [
+          "L08"
+        ],
+        "reason": "Faire examiner la conservation imposée, le choix du responsable, le sort des copies et les exceptions légales.",
+        "source": "RGPD"
+      },
+      {
+        "id": "DPA-H",
+        "label": "Preuves, audits et alerte sur les instructions",
+        "status": "verify",
+        "evidence": [
+          "L09"
+        ],
+        "reason": "Vérifier la contribution aux audits, l’accès aux éléments de preuve et la procédure d’alerte.",
+        "source": "RGPD"
+      },
+      {
+        "id": "HDS",
+        "label": "Périmètre d’hébergement de données de santé",
+        "status": "verify",
+        "evidence": [],
+        "reason": "Qualifier l’activité, les acteurs et les exceptions. Si le régime s’applique, vérifier le contrat, le certificat, les activités, la validité et les sauvegardes.",
+        "source": "HDS"
+      }
+    ],
+    "sources": [
+      {
+        "id": "RGPD",
+        "title": "RGPD · art. 28",
+        "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX%3A32016R0679#art_28"
+      },
+      {
+        "id": "CNIL",
+        "title": "CNIL · chapitre IV",
+        "url": "https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre4"
+      },
+      {
+        "id": "HDS",
+        "title": "CSP · L. 1111-8",
+        "url": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000049577902"
+      },
+      {
+        "id": "ANS",
+        "title": "ANS · vérification des certificats HDS",
+        "url": "https://esante.gouv.fr/produits-services/cybersecurite/hds/liste-des-hebergeurs-certifies"
+      }
+    ],
+    "calls": [
+      {
+        "agent": "reader",
+        "error": null,
+        "answer": {
+          "kind": "discharge_letter",
+          "DPA-00": "L02",
+          "DPA-A": "L03",
+          "DPA-B": "L04",
+          "DPA-C": "L05",
+          "DPA-D": "L06",
+          "DPA-E": "L07",
+          "DPA-F": "L08",
+          "DPA-G": "L09",
+          "DPA-H": "L10"
+        },
+        "cost_usd": 0,
+        "input_tokens": 637,
+        "output_tokens": 113,
+        "latency_ms": 21322
+      },
+      {
+        "agent": "critic",
+        "error": null,
+        "answer": {
+          "kind": "discharge_letter",
+          "DPA-00": "L02",
+          "DPA-A": "L03",
+          "DPA-B": "L04",
+          "DPA-C": "L05",
+          "DPA-D": "L06",
+          "DPA-E": "L07",
+          "DPA-F": "L08",
+          "DPA-G": "L09",
+          "DPA-H": "L10"
+        },
+        "cost_usd": 0,
+        "input_tokens": 769,
+        "output_tokens": 113,
+        "latency_ms": 24228
+      }
+    ],
+    "metrics": {
+      "input_tokens": 1406,
+      "output_tokens": 226,
+      "latency_ms": 45550,
+      "cost_usd": 0,
+      "compute_estimate_usd": null,
+      "errors": 0,
+      "precision": 0.6666666666666666,
+      "recall": 0.75,
+      "disagreements": 0,
+      "false_positives": [
+        "DPA-F/L08",
+        "DPA-G/L09",
+        "DPA-H/L10"
+      ],
+      "missed": [
+        "DPA-G/L08",
+        "DPA-H/L09"
+      ],
+      "classification_errors": 2
+    },
+    "notes": [
+      "L’archivage décrit impose de qualifier le service réel. Une région déclarée ne démontre aucune certification.",
+      "Le contrôle de cohérence signale une conservation systématique à examiner avec l’avocat. Il ne tranche pas sa licéité.",
+      "Lecture bloquée. Reprendre le document manuellement."
+    ],
+    "series": "baseline",
+    "run_url": "https://github.com/IX-World/Agentic-CICD-Orchestrator/actions/runs/49277188674"
   }
 ]</script>
 <script>
 "use strict";
-const byId = id => document.getElementById(id);
-const decisions = {revise: "Revise proposal", review_required: "Human review required", blocked: "Blocked"};
-const scenarios = {repair: "Repair", clean: "Clean run", blocked: "Blocked"};
-const agents = {tests: "Tests", quality: "Quality", docs: "Documentation"};
+const $ = id => document.getElementById(id);
+const states = {review_required: "Relecture humaine requise", blocked: "Traitement bloqué"};
+const labels = {
+  conflict: "Contradiction", missing: "Non repéré", verify: "À vérifier", evidence: "Passage repéré",
+  block: "Bloquant", declared: "Déclaré"
+};
+const kinds = {discharge_letter: "lettre de liaison", processing_agreement: "contrat de sous-traitance", unknown: "type indéterminé"};
+const agents = {reader: "Lecteur", critic: "Critique"};
+const tabs = [$("health"), $("law")];
+const officialHosts = ["legifrance.gouv.fr", "cnil.fr", "eur-lex.europa.eu", "esante.gouv.fr"];
+const dateFormat = new Intl.DateTimeFormat("fr-FR", {dateStyle: "long", timeZone: "UTC"});
+const asDate = value => value ? dateFormat.format(new Date(value)) : "date non renseignée";
+const fmt = (n, unit = "") => Number.isFinite(n) ? n.toLocaleString("fr-FR", {maximumSignificantDigits: 10}) + unit : "—";
+const pct = n => Number.isFinite(n) ? n.toLocaleString("fr-FR", {style: "percent", maximumFractionDigits: 1}) : "—";
+const usd = n => fmt(n, " $US");
+const duration = n => fmt(n, " ms");
 
-function add(parent, tag, content, className = "") {
+function add(parent, tag, text = "", cls = "") {
   const node = document.createElement(tag);
-  node.className = className;
-  node.textContent = content;
+  node.className = cls;
+  node.textContent = text;
   parent.append(node);
   return node;
 }
 
-function select(group, index) {
-  Array.from(byId(group).children).forEach((button, i) => button.setAttribute("aria-pressed", i === index));
+function sourceLink(parent, source) {
+  const label = source.id + " · " + source.title;
+  let url;
+  try { url = new URL(source.url); } catch { return add(parent, "span", label); }
+  const host = url.hostname.replace(/^www\./, "");
+  if (url.protocol !== "https:" || !officialHosts.includes(host) || url.port || url.username || url.password) {
+    return add(parent, "span", label);
+  }
+  const a = add(parent, "a", label + " ↗");
+  a.href = url.href;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
 }
 
-function showAttempt(run, index) {
-  const attempt = run.attempts[index];
-  select("steps", index);
-  byId("proposal").textContent = "Attempt " + attempt.number + " · Proposed pipeline";
-  byId("policy").replaceChildren();
-  attempt.policy.forEach((op, i) => {
-    if (i) add(byId("policy"), "span", "→");
-    add(byId("policy"), "code", op);
-  });
-  if (!attempt.policy.length) byId("policy").textContent = "No transforms";
-  const previous = run.attempts[index - 1];
-  const changes = [];
-  if (previous) {
-    for (const op of previous.policy) if (!attempt.policy.includes(op)) changes.push("Removed " + op);
-    for (const op of attempt.policy) if (!previous.policy.includes(op)) changes.push("Added " + op);
-    if (!changes.length) changes.push(previous.policy.join() === attempt.policy.join() ? "Pipeline unchanged" : "Order changed");
+function showDocument(report) {
+  $("lines").replaceChildren();
+  const lines = new Map();
+  for (const {id, text} of report.lines) {
+    const line = add($("lines"), "li");
+    line.tabIndex = -1;
+    add(line, "span", id, "line-id");
+    add(line, "span", text);
+    lines.set(id, line);
   }
-  byId("delta").textContent = changes.join(" · ");
 
-  byId("checks").replaceChildren();
-  for (const check of attempt.checks) {
-    const item = add(byId("checks"), "li", "");
-    const row = add(item, "div", "", "row");
-    add(row, "strong", agents[check.agent] || check.agent);
-    add(row, "span", check.passed ? "Pass" : "Fail", check.passed ? "badge pass" : "badge fail");
-    add(item, "p", check.summary);
-    if (check.findings.length) {
-      const list = add(item, "ul", "");
-      for (const finding of check.findings) add(list, "li", finding);
+  function lineButton(parent, id, cls = "") {
+    const line = lines.get(id);
+    const jump = add(parent, "button", "Lire " + id, cls);
+    jump.setAttribute("aria-label", "Lire la ligne " + id + " du document");
+    jump.onclick = () => {
+      line.focus({preventScroll: true});
+      line.scrollIntoView({block: "center"});
+    };
+  }
+
+  function showVotes(parent, check) {
+    const votes = add(parent, "dl", "", "votes");
+    for (const [agent, label] of Object.entries(agents)) {
+      const call = report.calls.find(c => c.agent === agent);
+      const choice = call?.answer?.[check.id];
+      const cell = add(votes, "div");
+      add(cell, "dt", label);
+      const value = add(cell, "dd");
+      if (lines.has(choice)) lineButton(value, choice);
+      else if (choice === "none") value.textContent = "Aucun passage proposé";
+      else if (call?.answer || ["HDS", "MED-08"].includes(check.id)) value.textContent = "Hors périmètre du modèle";
+      else value.textContent = call ? "Réponse indisponible" : "Non appelé";
     }
   }
-  byId("outcome").dataset.state = attempt.decision;
-  byId("decision").textContent = decisions[attempt.decision] || attempt.decision;
-  byId("reason").textContent = attempt.reason;
-  byId("next").hidden = index + 1 >= run.attempts.length;
-  byId("next").onclick = () => {
-    const next = byId("steps").children[index + 1];
-    next.click();
-    next.focus();
-  };
+
+  const filter = $("filter");
+  filter.replaceChildren();
+  for (const type of ["all", "conflict", "missing", "verify", "evidence"]) {
+    const count = report.controls.filter(c => type === "all" || c.status === type).length;
+    if (count || type === "all") {
+      const label = type === "all" ? "Tous" : labels[type];
+      add(filter, "option", label + " (" + count + ")").value = type;
+    }
+  }
+
+  function display(type) {
+    $("controls").replaceChildren();
+    const rows = [];
+    let selected;
+    function inspect(row) {
+      selected = row;
+      for (const item of rows) {
+        item.button.setAttribute("aria-expanded", item === row);
+        item.container.classList.toggle("active", item === row);
+        item.detail.hidden = item !== row;
+      }
+      const ids = row ? row.check.evidence.filter(id => lines.has(id)) : [];
+      for (const [id, line] of lines) line.classList.toggle("marked", ids.includes(id));
+      $("selection").textContent = row
+        ? row.check.id + " · " + (ids.length ? "Marqueurs repérés en " + ids.join(", ") : "Aucune ligne surlignée")
+        : "Sélectionnez un contrôle pour retrouver les passages associés.";
+      $("back").href = row ? "#" + row.button.id : "#controls-heading";
+      if (ids.length) {
+        const list = $("lines");
+        const top = lines.get(ids[0]).getBoundingClientRect().top - list.getBoundingClientRect().top;
+        list.scrollTop += top - 12;
+      }
+    }
+
+    for (const check of report.controls) {
+      if (type !== "all" && check.status !== type) continue;
+      const container = add($("controls"), "div", "", "control");
+      const button = add(container, "button", "", "toggle");
+      button.id = "control-" + rows.length;
+      const head = add(button, "span", "", "row");
+      add(head, "span", check.id, "label");
+      add(head, "span", labels[check.status], "pill " + check.status);
+      add(button, "strong", check.label);
+      const detail = add(container, "div", "", "detail");
+      detail.id = "detail-" + rows.length;
+      button.setAttribute("aria-controls", detail.id);
+      add(detail, "p", check.reason);
+      showVotes(detail, check);
+      const links = add(detail, "div", "", "cluster");
+      add(links, "span", "Marqueurs du texte", "markers");
+      const evidence = check.evidence.filter(id => lines.has(id));
+      for (const id of evidence) lineButton(links, id, "jump");
+      if (!evidence.length) add(links, "span", ["MED-08", "HDS"].includes(check.id)
+        ? "Examen manuel" : "Aucune ligne repérée");
+      const source = report.sources.find(s => s.id === check.source);
+      if (source) sourceLink(detail, source);
+      const row = {check, container, button, detail};
+      rows.push(row);
+      button.onclick = () => {
+        inspect(selected === row ? null : row);
+        if (button.getBoundingClientRect().top < 0) button.scrollIntoView({block: "start"});
+      };
+    }
+    if (!rows.length) add($("controls"), "p", "Aucun contrôle enregistré.", "hint");
+    inspect(rows.find(r => r.check.status !== "evidence") || rows[0]);
+  }
+  filter.onchange = () => display(filter.value);
+  display("all");
 }
 
-function showRun(run, index) {
-  select("scenarios", index);
-  byId("goal").textContent = run.goal;
-  byId("budget").textContent = "Attempts · " + run.attempts.length + " of " + run.budget;
-  byId("steps").replaceChildren();
-  run.attempts.forEach((attempt, i) => {
-    const button = add(byId("steps"), "button", "Attempt " + attempt.number);
-    add(button, "small", decisions[attempt.decision] || attempt.decision);
-    button.onclick = () => showAttempt(run, i);
+function showAudit(report) {
+  $("mode").textContent = report.mode === "live" ? "Exécution enregistrée" : "Trace simulée";
+  const trace = [report.model, asDate(report.recorded_at), kinds[report.kind]];
+  $("run-link").replaceChildren();
+  if (typeof report.run_url === "string" &&
+      /^https:\/\/github\.com\/IX-World\/Agentic-CICD-Orchestrator\/actions\/runs\/[0-9]+$/.test(report.run_url)) {
+    trace.push("GitHub Actions sur runner standard public, serveur llama.cpp local au runner");
+    const link = add($("run-link"), "a", "Voir l’exécution GitHub Actions ↗");
+    link.href = report.run_url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+  }
+  $("trace").textContent = trace.filter(Boolean).join(" · ");
+  $("manifest").replaceChildren();
+  for (const item of report.infrastructure) {
+    const row = add($("manifest"), "div");
+    add(row, "dt", item.label);
+    const value = add(row, "dd");
+    add(value, "span", item.value);
+    add(value, "span", labels[item.status], "pill " + item.status);
+  }
+  if (!report.infrastructure.length) add($("manifest"), "dt", "Manifeste indisponible");
+  const m = report.metrics;
+  $("metrics").replaceChildren();
+  for (const [label, value] of [
+    ["Latence", duration(m.latency_ms)], ["Jetons entrants", fmt(m.input_tokens)],
+    ["Jetons sortants", fmt(m.output_tokens)], ["Coût API", usd(m.cost_usd)],
+    ["Erreurs d’appel", fmt(m.errors)], ["Désaccords", fmt(m.disagreements)]
+  ]) {
+    const tile = add($("metrics"), "div");
+    add(tile, "dt", label);
+    add(tile, "dd", value, value === "—" ? "unknown" : "");
+  }
+  $("accuracy").textContent = "Précision " + pct(m.precision) + " · Rappel " + pct(m.recall);
+  $("exceptions").textContent = [
+    "Classements erronés " + m.classification_errors + " sur 2",
+    "Citations hors référence (" + (m.false_positives.join(", ") || "aucune") + ")",
+    "Paires manquées (" + (m.missed.join(", ") || "aucune") + ")"
+  ].join(" · ");
+  const headers = document.querySelectorAll("thead th");
+  $("calls").replaceChildren();
+  $("calls").closest("table").hidden = !report.calls.length;
+  $("no-calls").hidden = !!report.calls.length;
+  for (const call of report.calls) {
+    const tr = add($("calls"), "tr");
+    add(tr, "th", agents[call.agent] || "Agent").scope = "row";
+    const cells = [duration(call.latency_ms), fmt(call.input_tokens), fmt(call.output_tokens),
+                   usd(call.cost_usd), call.error ?? "Aucune"];
+    cells.forEach((value, i) => { add(tr, "td", value).dataset.title = headers[i + 1].textContent; });
+  }
+  $("notes").replaceChildren();
+  for (const note of report.notes) add($("notes"), "li", note);
+  $("sources").replaceChildren();
+  for (const source of report.sources) sourceLink(add($("sources"), "li"), source);
+}
+
+function show(tab, report) {
+  $("empty").hidden = true;
+  $("viewer").hidden = false;
+  tabs.forEach(item => {
+    item.setAttribute("aria-selected", item === tab);
+    item.tabIndex = item === tab ? 0 : -1;
   });
-  byId("final").textContent = decisions[run.state] || run.state;
-  showAttempt(run, 0);
+  $("panel").setAttribute("aria-labelledby", tab.id);
+  $("title").textContent = report.title;
+  $("context").textContent = report.reviewer + " · Référentiel du " + asDate(report.reference_date);
+  $("state").textContent = states[report.state];
+  $("state").className = "pill " + report.state;
+  const votes = report.calls.map(c => agents[c.agent] + " — " + (kinds[c.answer?.kind] || "indisponible"));
+  $("classification").textContent = votes.join(" · ") +
+    (report.state === "blocked"
+      ? " · Classement non confirmé. Reprendre la pièce manuellement. Seuls les contrôles fixes restent consultables comme repères."
+      : " · Type reconnu. Chaque passage reste à vérifier.");
+  showDocument(report);
+  showAudit(report);
 }
 
 try {
-  const runs = JSON.parse(byId("runs").textContent);
-  if (Array.isArray(runs) && runs.length) {
-    runs.forEach((run, i) => {
-      const button = add(byId("scenarios"), "button", scenarios[run.scenario] || run.scenario);
-      button.onclick = () => showRun(run, i);
+  const reports = JSON.parse($("reports").textContent);
+  if (Array.isArray(reports) && tabs.every(tab => reports.some(r => r.domain === tab.id))) {
+    const showSeries = tab => show(tab, reports.find(r => r.domain === tab.id && r.series === $("series").value));
+    $("series").onchange = () => showSeries(tabs.find(t => t.getAttribute("aria-selected") === "true"));
+    tabs.forEach((tab, i) => {
+      tab.onclick = () => showSeries(tab);
+      tab.onkeydown = event => {
+        const index = {ArrowLeft: 1 - i, ArrowRight: 1 - i, Home: 0, End: 1}[event.key];
+        if (index === undefined) return;
+        event.preventDefault();
+        tabs[index].focus();
+        tabs[index].click();
+      };
     });
-    showRun(runs[0], 0);
-    byId("empty").hidden = true;
-    byId("viewer").hidden = false;
+    showSeries(tabs[0]);
   }
 } catch {
-  byId("empty").textContent = "This report could not be read. Regenerate it and reopen the viewer.";
+  $("viewer").hidden = true;
+  $("empty").hidden = false;
+  $("empty").textContent = "Rapport illisible. Régénérez la démo pour lire les traces.";
 }
 </script>
 </body>
